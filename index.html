@@ -135,7 +135,10 @@ html[data-theme="light"] .leaflet-control-attribution{background:rgba(255,255,25
 .row.between{justify-content:space-between}
 .stack{display:flex;flex-direction:column;gap:2px;min-width:0}
 .name{font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:baseline;min-width:0}
+.meta .mdate{flex:0 0 auto;color:var(--muted);opacity:.85}
+.meta .mop{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta .mop:before{content:'\00b7';margin-inline-end:6px;opacity:.6}
 .dist{font-weight:800;font-size:14px;color:var(--green);white-space:nowrap;flex:0 0 auto;text-align:center}
 .dist small{display:block;font-size:9.5px;font-weight:700;color:var(--muted);margin-top:-2px}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
@@ -845,7 +848,7 @@ function cardHtml(s,rank){
     (rank&&rank<=3?'<span class="badge-rank">#'+rank+'</span>':'')+
     '<div class="row between">'+
       '<div class="stack"><span class="name">'+esc(s.name||t('sheet.detail'))+'</span>'+
-      '<span class="meta">'+esc(s.operator||s.city||s.street||('OSM '+s.id))+' · <bdi>OSM '+esc((s.updated||'').slice(0,10))+'</bdi></span></div>'+
+      '<span class="meta"><bdi class="mdate">OSM '+esc((s.updated||'').slice(0,10))+'</bdi><span class="mop">'+esc(s.operator||s.city||s.street||('OSM '+s.id))+'</span></span></div>'+
       '<span class="dist">'+(d!=null?'<bdi>'+fmtKm(d)+'</bdi><small>'+esc(s.roadKm!=null?t('short.road'):t('short.air'))+'</small>':'')+'</span>'+
     '</div>'+
     '<div class="tags">'+powerTag(s)+connTag(s)+feeTag(s)+
