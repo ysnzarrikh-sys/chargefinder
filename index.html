@@ -1,0 +1,1349 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b0a">
+<title>ChargeFinder · شحن فين؟</title>
+<meta name="description" content="اعثر على أقرب محطة شحن لسيارتك الكهربائية في المغرب وفي العالم، ببيانات OpenStreetMap الحقيقية.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b0a'/%3E%3Cpath d='M36 6 18 36h11l-3 22 20-32H34l2-20z' fill='%2300e676'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<style>
+:root{
+  --green:#00e676; --green2:#00b25a; --green-dim:#0b3d26;
+  --bg:#070b0a; --panel:#0e1512; --card:#131c18; --card2:#18231e;
+  --text:#eaf6ef; --muted:#93a89d; --line:#1f2d26; --warn:#ffb020; --bad:#ff5a5f; --blue:#3fa9f5;
+  --radius:16px; --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+html[data-theme="light"]{
+  --bg:#f4f7f5; --panel:#ffffff; --card:#ffffff; --card2:#f0f4f1;
+  --text:#0d1512; --muted:#5d6f66; --line:#dde5e0; --shadow:0 10px 30px rgba(16,40,28,.12); --green-dim:#d6f7e5;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:"Noto Kufi Arabic","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px; line-height:1.5; overflow:hidden;
+  display:flex; flex-direction:column; height:100dvh;
+}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--green)}
+.hidden{display:none!important}
+
+/* ---------- top bar ---------- */
+header.top{
+  display:flex;align-items:center;gap:10px;padding:8px 12px;
+  background:linear-gradient(180deg,var(--panel),color-mix(in srgb,var(--panel) 88%,transparent));
+  border-bottom:1px solid var(--line); position:relative; z-index:1200; flex:0 0 auto;
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand svg{width:34px;height:34px;flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(0,230,118,.35))}
+.brand h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+.brand small{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:-2px}
+.top .spacer{flex:1}
+.icon-btn{
+  width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:17px;transition:.15s;
+}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn.on{background:var(--green-dim);border-color:var(--green2);color:var(--green)}
+
+/* ---------- search ---------- */
+.searchwrap{padding:8px 12px 6px;background:var(--panel);position:relative;z-index:1100;flex:0 0 auto;border-bottom:1px solid var(--line)}
+.searchrow{display:flex;gap:8px;align-items:center}
+.searchbox{
+  flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:0 12px;height:44px;min-width:0;
+}
+.searchbox input{flex:1;background:none;border:0;outline:none;height:100%;min-width:0;font-size:15px}
+.searchbox input::placeholder{color:var(--muted)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:44px;padding:0 16px;border-radius:14px;font-weight:700;font-size:14px;
+  background:var(--card);border:1px solid var(--line);white-space:nowrap;
+}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--green2));color:#04150c;border:0;box-shadow:0 6px 18px rgba(0,230,118,.25)}
+.btn.primary:active{transform:scale(.97)}
+.btn.ghost{background:transparent}
+.btn.sm{height:34px;padding:0 12px;font-size:13px;border-radius:11px}
+.btn:disabled{opacity:.5}
+.suggest{
+  position:absolute;top:100%;inset-inline:12px;background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;margin-top:4px;overflow:hidden;box-shadow:var(--shadow);max-height:46vh;overflow-y:auto;z-index:1300;
+}
+.suggest div{padding:11px 14px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+.suggest div:last-child{border-bottom:0}
+.suggest div:active,.suggest div:hover{background:var(--card2)}
+.suggest .sub{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+
+/* ---------- main ---------- */
+main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;position:relative}
+#map{flex:1 1 auto;min-height:150px;background:#0a100d;z-index:1}
+html[data-theme="light"] #map{background:#e8eee9}
+.leaflet-container{font-family:inherit}
+html[data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(185deg) brightness(.92) contrast(.92) saturate(.75)}
+html[data-theme="dark"] #map{background:#0a100d}
+.leaflet-control-attribution{font-size:10px!important;background:rgba(0,0,0,.55)!important;color:#cfd8d3!important}
+html[data-theme="light"] .leaflet-control-attribution{background:rgba(255,255,255,.8)!important;color:#455!important}
+.leaflet-control-attribution a{color:var(--green)!important}
+.pin{display:flex;align-items:center;justify-content:center;border-radius:50% 50% 50% 4px;transform:rotate(45deg);border:2px solid #04150c;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.pin span{transform:rotate(-45deg);font-size:11px;font-weight:800;color:#04150c}
+.pin.fast{background:var(--green)}
+.pin.ultra{background:var(--blue)}
+.pin.slow{background:#c9d4ce}
+.pin.unknown{background:#8b9a93}
+.pin.local{background:var(--warn)}
+.pin.sel{outline:3px solid #fff;outline-offset:2px}
+.usermark{width:18px;height:18px;border-radius:50%;background:var(--green);border:3px solid #fff;box-shadow:0 0 0 6px rgba(0,230,118,.25)}
+
+/* ---------- sheet ---------- */
+#sheet{
+  flex:0 0 44dvh;display:flex;flex-direction:column;background:var(--panel);
+  border-top:1px solid var(--line);z-index:900;position:relative;min-height:0;transition:flex-basis .2s;
+}
+#sheet.open{flex-basis:78dvh}
+#sheet.full{flex-basis:92dvh}
+.handle{height:22px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:grab}
+.handle i{width:44px;height:4px;border-radius:3px;background:var(--line);display:block}
+.sheet-head{display:flex;align-items:center;gap:8px;padding:0 14px 8px;flex:0 0 auto}
+.sheet-head h2{font-size:15px;margin:0;font-weight:800}
+.sheet-head .count{font-size:12px;color:var(--muted);font-weight:600}
+#sheetBody{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:0 12px 24px;-webkit-overflow-scrolling:touch}
+
+/* ---------- chips / filters ---------- */
+.chiprow{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chiprow::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;padding:7px 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);
+  font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:5px;
+}
+.chip.on{background:var(--green-dim);border-color:var(--green2);color:var(--green)}
+.chip.dis{opacity:.45}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px;margin-bottom:9px;position:relative;
+}
+.card.tap:active{background:var(--card2)}
+.card.sel{border-color:var(--green2);box-shadow:0 0 0 1px var(--green2) inset}
+.row{display:flex;align-items:center;gap:9px}
+.row.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:2px;min-width:0}
+.name{font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dist{font-weight:800;font-size:14px;color:var(--green);white-space:nowrap;flex:0 0 auto}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{
+  font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;
+  background:var(--card2);color:var(--muted);border:1px solid var(--line);
+}
+.tag.g{color:var(--green);border-color:var(--green2);background:var(--green-dim)}
+.tag.b{color:var(--blue);border-color:#1d4b6e;background:#0d2434}
+.tag.w{color:var(--warn);border-color:#5a4212;background:#2a2008}
+.tag.r{color:var(--bad);border-color:#5c2326;background:#2a0f11}
+.badge-rank{
+  position:absolute;inset-inline-start:-1px;top:-1px;background:var(--green);color:#04150c;
+  font-size:10px;font-weight:900;padding:2px 7px;border-radius:12px 0 12px 0;
+}
+.section-title{font-size:12.5px;font-weight:800;color:var(--muted);margin:14px 2px 8px;letter-spacing:.3px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.kv:last-child{border-bottom:0}
+.kv b{font-weight:800}
+.kv span{color:var(--muted);text-align:end}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:13.5px}
+.empty .big{font-size:34px;display:block;margin-bottom:8px;opacity:.7}
+.note{font-size:11.5px;color:var(--muted);background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin:8px 0;line-height:1.55}
+.note.warn{color:var(--warn);border-color:#5a4212;background:#1e1708}
+.spinner{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;margin:18px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--green);transition:width .2s}
+.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.actions .btn{flex:1 1 auto;min-width:110px}
+.stars{display:flex;gap:2px;font-size:16px;color:var(--muted)}
+.stars .on{color:var(--warn)}
+textarea,input[type=text],input[type=number],select{
+  width:100%;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;outline:none;
+}
+textarea{resize:vertical;min-height:70px}
+label.f{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 4px}
+.toast{
+  position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:90vw;
+  background:#0b1510;color:#eaf6ef;border:1px solid var(--green2);border-radius:12px;padding:10px 16px;
+  font-size:13px;font-weight:700;z-index:3000;box-shadow:var(--shadow);animation:up .2s;
+}
+@keyframes up{from{transform:translateY(14px);opacity:0}}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:2500;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal{
+  background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:560px;
+  max-height:88dvh;overflow-y:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:var(--shadow);
+}
+.modal h3{margin:0 0 4px;font-size:17px}
+.modal p{margin:6px 0;font-size:13.5px;color:var(--muted)}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)}
+.switch:last-child{border-bottom:0}
+.pill{font-size:11px;font-weight:800;padding:3px 9px;border-radius:9px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+@media(min-width:900px){
+  main{flex-direction:row}
+  #map{flex:1 1 auto;order:2}
+  #sheet{flex:0 0 420px;height:100%;order:1;border-top:0;border-inline-end:1px solid var(--line);max-height:none}
+  #sheet,#sheet.open,#sheet.full{flex-basis:420px}
+  .handle{display:none}
+  header.top{padding:10px 18px}
+  .searchwrap{padding:10px 18px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0b1512" stroke="#00e676" stroke-width="2"/><path d="M36 6 18 36h11l-3 22 20-32H34l2-20z" fill="#00e676"/></svg>
+    <div>
+      <h1>ChargeFinder</h1>
+      <small id="tagline">شحن فين؟</small>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="themeBtn" title="Theme" aria-label="Theme">◐</button>
+  <button class="icon-btn" id="langBtn" title="Language" aria-label="Language">ع</button>
+  <button class="icon-btn" id="menuBtn" title="Menu" aria-label="Menu">☰</button>
+</header>
+
+<div class="searchwrap">
+  <div class="searchrow">
+    <div class="searchbox">
+      <span aria-hidden="true">🔍</span>
+      <input id="q" type="text" autocomplete="off" enterkeyhint="search" placeholder="ابحث عن مدينة أو عنوان أو محطة">
+    </div>
+    <button class="btn primary" id="geoBtn" title="Nearest">📍<span class="lbl">أقرب محطة</span></button>
+  </div>
+  <div id="suggest" class="suggest hidden"></div>
+</div>
+
+<main>
+  <div id="map"></div>
+  <section id="sheet">
+    <div class="handle" id="handle"><i></i></div>
+    <div class="sheet-head">
+      <h2 id="sheetTitle">المحطات</h2>
+      <span class="count" id="sheetCount"></span>
+      <div class="spacer" style="flex:1"></div>
+      <button class="btn sm ghost" id="backBtn" style="display:none">↩ <span data-i18n="back">رجوع</span></button>
+    </div>
+    <div id="sheetBody"></div>
+  </section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script>
+/* ============================================================
+   ChargeFinder, shahn fin?
+   Static app: real OpenStreetMap data via Overpass API.
+   No API key, no backend, no invented stations.
+   ============================================================ */
+'use strict';
+
+/* ---------- 1. i18n ---------- */
+const I18N = {
+  en:{dir:'ltr',name:'English',
+    tagline:'Charge where?',
+    'search.ph':'Search a city, an address or a station',
+    'btn.nearest':'Nearest','btn.here':'Use my location','btn.navigate':'Start navigation','btn.share':'Share',
+    'btn.fav':'Favourite','btn.unfav':'In favourites','btn.retry':'Retry','btn.close':'Close','btn.save':'Save',
+    'btn.cancel':'Cancel','btn.delete':'Delete','btn.export':'Export','btn.add':'Add','btn.calc':'Road distance',
+    'btn.back':'Back','btn.map':'Show on map',
+    'sheet.stations':'Stations','sheet.nearest':'10 nearest stations','sheet.detail':'Station','sheet.favs':'Favourites',
+    'sheet.history':'Visited','sheet.settings':'Settings','sheet.admin':'Admin','sheet.about':'About the data',
+    'sheet.results':'Results','sheet.reviews':'Reviews','sheet.report':'Report a problem',
+    'sort.nearest':'Nearest','sort.fastest':'Fastest','sort.free':'Cheapest',
+    'f.ac':'AC','f.dc':'DC','f.fast':'Fast 43kW+','f.ultra':'Ultra 150kW+','f.free':'Free','f.open':'Open 24/7',
+    'f.avail':'Available now','f.radius':'Radius','f.title':'Filters','f.clear':'Clear',
+    'f.note':'Availability cannot be filtered: no live status source is connected (see About).',
+    'status.unknown':'Charging status unknown','status.available':'Available','status.busy':'Occupied','status.out':'Out of service',
+    'd.address':'Address','d.distance':'Distance (straight line)','d.road':'Road distance','d.eta':'Drive time',
+    'd.status':'Status','d.ports':'Charge points','d.connectors':'Connectors','d.power':'Max power','d.price':'Price',
+    'd.hours':'Opening hours','d.operator':'Operator','d.phone':'Phone','d.website':'Website','d.updated':'Last OSM update',
+    'd.capacity':'Capacity','d.osm':'View on OpenStreetMap','d.id':'OSM object','d.access':'Access',
+    'msg.locating':'Finding your position...',
+    'perm.body':'To find the station nearest to you, the app needs your position. It is read on your phone and is not sent anywhere.','msg.denied':'Location permission was refused. Pick a country or search a city, or allow location in the browser settings.',
+    'msg.nogeo':'This device gave no position. Pick a country or search a city.','msg.loading':'Loading real stations from OpenStreetMap...',
+    'msg.none':'No charging station is mapped in this area','msg.noneHint':'That is a gap in OpenStreetMap, not proof that none exists. Zoom out, raise the radius, or add the station to OSM.',
+    'msg.error':'The OpenStreetMap server did not answer. Try again in a moment.',
+    'msg.offline':'You are offline. Showing the last result saved on this device.',
+    'msg.cached':'Saved on this device','msg.zoomIn':'Zoom in to load stations for this area','msg.searching':'Searching...',
+    'msg.found':'stations found','msg.navigating':'Opening your maps app','msg.copied':'Link copied','msg.saved':'Saved on this device',
+    'msg.added':'Station saved on this device','msg.deleted':'Deleted',
+    'data.source':'Data: OpenStreetMap contributors (ODbL), queried live from the Overpass API.',
+    'data.snapshot':'Map data as of','data.live':'Live availability: not connected',
+    'rev.title':'Reviews','rev.empty':'No review saved on this device yet.','rev.add':'Write a review','rev.rating':'Rating',
+    'rev.note':'Reviews are stored only on this device. They are not visible to other people and are not sent anywhere.',
+    'rep.title':'Report a problem','rep.type':'What is wrong?','rep.closed':'Station closed or gone','rep.wrong':'Wrong information',
+    'rep.connector':'Connector or power wrong','rep.price':'Price wrong','rep.other':'Other','rep.detail':'Details (optional)',
+    'rep.note':'Reports are stored on this device only. To fix the data for everyone, edit the station on OpenStreetMap.',
+    'set.lang':'Language','set.theme':'Theme','set.dark':'Dark','set.light':'Light','set.units':'Units','set.cache':'Clear saved data',
+    'set.country':'Country','set.radius':'Search radius',
+    'adm.title':'Local admin','adm.note':'This panel runs on this device only: there is no shared database behind it. Stations you add here appear on your map and nobody else\'s. To publish a station for everyone, add it to OpenStreetMap.',
+    'adm.add':'Add a station','adm.name':'Station name','adm.lat':'Latitude','adm.lon':'Longitude','adm.kw':'Power kW',
+    'adm.conn':'Connectors (comma separated)','adm.mine':'Stations added on this device','adm.none':'Nothing added yet.',
+    'adm.quality':'Data quality of the current result','adm.total':'Stations loaded','adm.noConn':'Missing connector tags',
+    'adm.noPow':'Missing power','adm.noOp':'Missing operator','adm.stale':'Not updated in 2 years','adm.export':'Export JSON',
+    'about.title':'What is real and what is missing','about.body':'Every station here comes from OpenStreetMap, the public map database, read live. Nothing is invented and no coordinate is generated. Where the map has no information, the app says unknown instead of guessing.',
+    'about.missing':'What needs a server or a paid key','about.m1':'Live availability (free or occupied): needs a charging network API and a small server to hold its key. OpenStreetMap has no such data, so the app always shows "unknown".',
+    'about.m2':'Prices per kWh: only shown when the map itself carries a price tag. Real tariffs need the operator APIs.',
+    'about.m3':'Accounts, shared reviews and shared reports: need a database (Supabase or similar). Right now favourites, reviews and reports stay on this device.',
+    'about.m4':'Road distance and drive time use the public OSRM demo server, best effort, no guarantee.',
+    'about.m5':'Google Maps or Mapbox tiles need a paid key, which cannot sit in the page. The map uses OpenStreetMap based tiles instead.',
+    'about.cover':'Coverage','about.coverNote':'OpenStreetMap coverage is dense in Europe and thin in Morocco. A missing station means nobody mapped it yet, not that it does not exist.',
+    'about.licence':'Data licence: ODbL. Map tiles: CARTO and OpenStreetMap contributors.',
+    'nav.apple':'Apple Maps','nav.google':'Google Maps','nav.geo':'Your maps app'},
+  fr:{dir:'ltr',name:'Français',
+    tagline:'Recharge où ?',
+    'search.ph':'Chercher une ville, une adresse ou une borne',
+    'btn.nearest':'La plus proche','btn.here':'Ma position','btn.navigate':'Démarrer la navigation','btn.share':'Partager',
+    'btn.fav':'Favori','btn.unfav':'Dans les favoris','btn.retry':'Réessayer','btn.close':'Fermer','btn.save':'Enregistrer',
+    'btn.cancel':'Annuler','btn.delete':'Supprimer','btn.export':'Exporter','btn.add':'Ajouter','btn.calc':'Distance route',
+    'btn.back':'Retour','btn.map':'Voir sur la carte',
+    'sheet.stations':'Bornes','sheet.nearest':'Les 10 bornes les plus proches','sheet.detail':'Borne','sheet.favs':'Favoris',
+    'sheet.history':'Visitées','sheet.settings':'Réglages','sheet.admin':'Admin','sheet.about':'À propos des données',
+    'sheet.results':'Résultats','sheet.reviews':'Avis','sheet.report':'Signaler un problème',
+    'sort.nearest':'Plus proche','sort.fastest':'Plus rapide','sort.free':'Moins cher',
+    'f.ac':'AC','f.dc':'DC','f.fast':'Rapide 43kW+','f.ultra':'Ultra 150kW+','f.free':'Gratuit','f.open':'Ouvert 24/7',
+    'f.avail':'Disponible','f.radius':'Rayon','f.title':'Filtres','f.clear':'Effacer',
+    'f.note':'Le filtre disponibilité est impossible: aucune source de statut en direct n\'est connectée (voir À propos).',
+    'status.unknown':'Statut de charge inconnu','status.available':'Disponible','status.busy':'Occupée','status.out':'Hors service',
+    'd.address':'Adresse','d.distance':'Distance à vol d\'oiseau','d.road':'Distance par la route','d.eta':'Temps de trajet',
+    'd.status':'Statut','d.ports':'Points de charge','d.connectors':'Connecteurs','d.power':'Puissance max','d.price':'Prix',
+    'd.hours':'Horaires','d.operator':'Opérateur','d.phone':'Téléphone','d.website':'Site web','d.updated':'Dernière mise à jour OSM',
+    'd.capacity':'Capacité','d.osm':'Voir sur OpenStreetMap','d.id':'Objet OSM','d.access':'Accès',
+    'msg.locating':'Recherche de votre position...',
+    'perm.body':'Pour trouver la borne la plus proche, l\'app a besoin de votre position. Elle est lue sur votre téléphone et n\'est envoyée nulle part.','msg.denied':'Permission de localisation refusée. Choisissez un pays ou cherchez une ville, ou autorisez la localisation dans le navigateur.',
+    'msg.nogeo':'Aucune position reçue. Choisissez un pays ou cherchez une ville.','msg.loading':'Chargement des bornes réelles depuis OpenStreetMap...',
+    'msg.none':'Aucune borne cartographiée dans cette zone','msg.noneHint':'C\'est un manque dans OpenStreetMap, pas une preuve qu\'il n\'y en a pas. Dézoomez, augmentez le rayon, ou ajoutez la borne sur OSM.',
+    'msg.error':'Le serveur OpenStreetMap n\'a pas répondu. Réessayez dans un instant.',
+    'msg.offline':'Vous êtes hors ligne. Affichage du dernier résultat enregistré sur cet appareil.',
+    'msg.cached':'Enregistré sur cet appareil','msg.zoomIn':'Zoomez pour charger les bornes de cette zone','msg.searching':'Recherche...',
+    'msg.found':'bornes trouvées','msg.navigating':'Ouverture de votre app de cartes','msg.copied':'Lien copié','msg.saved':'Enregistré sur cet appareil',
+    'msg.added':'Borne enregistrée sur cet appareil','msg.deleted':'Supprimé',
+    'data.source':'Données: contributeurs OpenStreetMap (ODbL), lues en direct via l\'API Overpass.',
+    'data.snapshot':'Données de la carte au','data.live':'Disponibilité en direct: non connectée',
+    'rev.title':'Avis','rev.empty':'Aucun avis enregistré sur cet appareil.','rev.add':'Écrire un avis','rev.rating':'Note',
+    'rev.note':'Les avis restent sur cet appareil. Ils ne sont visibles par personne et ne sont envoyés nulle part.',
+    'rep.title':'Signaler un problème','rep.type':'Quel est le problème ?','rep.closed':'Borne fermée ou disparue','rep.wrong':'Information incorrecte',
+    'rep.connector':'Connecteur ou puissance faux','rep.price':'Prix faux','rep.other':'Autre','rep.detail':'Détails (facultatif)',
+    'rep.note':'Les signalements restent sur cet appareil. Pour corriger les données pour tous, modifiez la borne sur OpenStreetMap.',
+    'set.lang':'Langue','set.theme':'Thème','set.dark':'Sombre','set.light':'Clair','set.units':'Unités','set.cache':'Effacer les données enregistrées',
+    'set.country':'Pays','set.radius':'Rayon de recherche',
+    'adm.title':'Admin local','adm.note':'Ce panneau fonctionne uniquement sur cet appareil: il n\'y a pas de base de données partagée. Les bornes ajoutées ici n\'apparaissent que sur votre carte. Pour publier une borne pour tout le monde, ajoutez-la à OpenStreetMap.',
+    'adm.add':'Ajouter une borne','adm.name':'Nom de la borne','adm.lat':'Latitude','adm.lon':'Longitude','adm.kw':'Puissance kW',
+    'adm.conn':'Connecteurs (séparés par virgule)','adm.mine':'Bornes ajoutées sur cet appareil','adm.none':'Rien pour l\'instant.',
+    'adm.quality':'Qualité des données du résultat actuel','adm.total':'Bornes chargées','adm.noConn':'Sans connecteurs',
+    'adm.noPow':'Sans puissance','adm.noOp':'Sans opérateur','adm.stale':'Pas mises à jour depuis 2 ans','adm.export':'Exporter JSON',
+    'about.title':'Ce qui est réel et ce qui manque','about.body':'Chaque borne vient d\'OpenStreetMap, la base cartographique publique, lue en direct. Rien n\'est inventé et aucune coordonnée n\'est générée. Là où la carte n\'a pas l\'information, l\'app dit inconnu au lieu de deviner.',
+    'about.missing':'Ce qui exige un serveur ou une clé payante','about.m1':'Disponibilité en direct (libre ou occupée): exige l\'API d\'un réseau de recharge et un petit serveur pour garder sa clé. OpenStreetMap n\'a pas cette donnée, donc l\'app affiche toujours « inconnu ».',
+    'about.m2':'Prix au kWh: affichés seulement si la carte porte une étiquette de prix. Les vrais tarifs exigent les API des opérateurs.',
+    'about.m3':'Comptes, avis et signalements partagés: exigent une base de données (Supabase ou autre). Aujourd\'hui favoris, avis et signalements restent sur cet appareil.',
+    'about.m4':'Distance et temps par la route: serveur public OSRM, au mieux, sans garantie.',
+    'about.m5':'Les tuiles Google Maps ou Mapbox exigent une clé payante, impossible à cacher dans la page. La carte utilise des tuiles basées sur OpenStreetMap.',
+    'about.cover':'Couverture','about.coverNote':'La couverture OpenStreetMap est dense en Europe et faible au Maroc. Une borne absente signifie que personne ne l\'a cartographiée, pas qu\'elle n\'existe pas.',
+    'about.licence':'Licence des données: ODbL. Tuiles: CARTO et contributeurs OpenStreetMap.',
+    'nav.apple':'Apple Maps','nav.google':'Google Maps','nav.geo':'Votre app de cartes'},
+  ar:{dir:'rtl',name:'العربية',
+    tagline:'شحن فين؟',
+    'search.ph':'قلب على مدينة، عنوان ولا محطة',
+    'btn.nearest':'أقرب محطة','btn.here':'موقعي','btn.navigate':'ابدأ الملاحة','btn.share':'شارك',
+    'btn.fav':'المفضلة','btn.unfav':'فالمفضلة','btn.retry':'عاود','btn.close':'سد','btn.save':'سجل',
+    'btn.cancel':'إلغاء','btn.delete':'حيد','btn.export':'تصدير','btn.add':'زيد','btn.calc':'المسافة بالطريق',
+    'btn.back':'رجوع','btn.map':'وريني فالخريطة',
+    'sheet.stations':'المحطات','sheet.nearest':'أقرب 10 محطات','sheet.detail':'المحطة','sheet.favs':'المفضلة',
+    'sheet.history':'اللي زرتها','sheet.settings':'الإعدادات','sheet.admin':'الإدارة','sheet.about':'على البيانات',
+    'sheet.results':'النتائج','sheet.reviews':'المراجعات','sheet.report':'بلغ على مشكل',
+    'sort.nearest':'الأقرب','sort.fastest':'الأسرع','sort.free':'الأرخص',
+    'f.ac':'AC','f.dc':'DC','f.fast':'سريع 43kW+','f.ultra':'فائق 150kW+','f.free':'مجاني','f.open':'24/7',
+    'f.avail':'متاحة دابا','f.radius':'المسافة','f.title':'الفلاتر','f.clear':'حيد الكل',
+    'f.note':'فلتر «متاحة دابا» ما يمكنش: ما كاينش مصدر حالة مباشر مربوط (شوف «على البيانات»).',
+    'status.unknown':'حالة الشحن غير معروفة','status.available':'متاحة','status.busy':'مشغولة','status.out':'خارج الخدمة',
+    'd.address':'العنوان','d.distance':'المسافة الهوائية','d.road':'المسافة بالطريق','d.eta':'مدة الطريق',
+    'd.status':'الحالة','d.ports':'عدد المنافذ','d.connectors':'أنواع الموصلات','d.power':'أقصى قدرة','d.price':'الثمن',
+    'd.hours':'ساعات العمل','d.operator':'الشركة المشغلة','d.phone':'التيليفون','d.website':'الموقع','d.updated':'آخر تحديث فـOSM',
+    'd.capacity':'السعة','d.osm':'شوفها فـOpenStreetMap','d.id':'كائن OSM','d.access':'الوصول',
+    'msg.locating':'كنقلب على موقعك...',
+    'perm.body':'باش نلقاو أقرب محطة ليك، التطبيق كيحتاج موقعك. كيتقرا فالتيليفون ديالك و ما كيتصيفطش فين ما كان.','msg.denied':'ما عطيتيش إذن الموقع. اختار بلاد ولا قلب على مدينة، ولا سمح بالموقع فإعدادات المتصفح.',
+    'msg.nogeo':'الجهاز ما عطاناش الموقع. اختار بلاد ولا قلب على مدينة.','msg.loading':'كنجيب المحطات الحقيقية من OpenStreetMap...',
+    'msg.none':'ما كاينة حتى محطة مرسومة فهاد المنطقة','msg.noneHint':'هادشي نقص فـOpenStreetMap، ماشي دليل بلي ما كايناش. صغّر الخريطة، كبّر المسافة، ولا زيد المحطة فـOSM.',
+    'msg.error':'سيرفر OpenStreetMap ما جاوبش. عاود من بعد شوية.',
+    'msg.offline':'ما كاينش الإنترنت. كنوري ليك آخر نتيجة مسجلة فهاد الجهاز.',
+    'msg.cached':'مسجلة فهاد الجهاز','msg.zoomIn':'كبّر الخريطة باش تجيب محطات هاد المنطقة','msg.searching':'كنقلب...',
+    'msg.found':'محطة','msg.navigating':'كنفتح تطبيق الخرائط','msg.copied':'تنسخ الرابط','msg.saved':'تسجل فهاد الجهاز',
+    'msg.added':'المحطة تسجلت فهاد الجهاز','msg.deleted':'تحيد',
+    'data.source':'البيانات: مساهمين OpenStreetMap (ODbL)، مقروءة مباشرة من Overpass API.',
+    'data.snapshot':'بيانات الخريطة ديال','data.live':'الحالة المباشرة: ماشي مربوطة',
+    'rev.title':'المراجعات','rev.empty':'ما كاينة حتى مراجعة مسجلة فهاد الجهاز.','rev.add':'كتب مراجعة','rev.rating':'التنقيط',
+    'rev.note':'المراجعات كتبقى فهاد الجهاز فقط. ما كيشوفهاش حد و ما كتتصيفطش فين ما كان.',
+    'rep.title':'بلغ على مشكل','rep.type':'شنو المشكل؟','rep.closed':'المحطة مسدودة ولا ما بقاتش','rep.wrong':'معلومات غالطة',
+    'rep.connector':'الموصل ولا القدرة غالطين','rep.price':'الثمن غالط','rep.other':'حاجة أخرى','rep.detail':'تفاصيل (اختياري)',
+    'rep.note':'التبليغات كتبقى فهاد الجهاز. باش تصلح البيانات للجميع، عدل المحطة فـOpenStreetMap.',
+    'set.lang':'اللغة','set.theme':'المظهر','set.dark':'كحل','set.light':'بيض','set.units':'الوحدات','set.cache':'حيد البيانات المسجلة',
+    'set.country':'البلاد','set.radius':'مسافة البحث',
+    'adm.title':'إدارة محلية','adm.note':'هاد اللوحة كتخدم غير فهاد الجهاز: ما كايناش قاعدة بيانات مشتركة. المحطات اللي كتزيد هنا كتبان غير فالخريطة ديالك. باش تنشر محطة للجميع، زيدها فـOpenStreetMap.',
+    'adm.add':'زيد محطة','adm.name':'سمية المحطة','adm.lat':'خط العرض','adm.lon':'خط الطول','adm.kw':'القدرة kW',
+    'adm.conn':'الموصلات (مفصولة بفاصلة)','adm.mine':'محطات مزيدة فهاد الجهاز','adm.none':'ما كاين حتى شي حاجة.',
+    'adm.quality':'جودة البيانات فالنتيجة الحالية','adm.total':'محطات محملة','adm.noConn':'بلا موصلات',
+    'adm.noPow':'بلا قدرة','adm.noOp':'بلا شركة','adm.stale':'ما تحدثاتش من عامين','adm.export':'تصدير JSON',
+    'about.title':'شنو حقيقي و شنو ناقص','about.body':'كل محطة هنا جاية من OpenStreetMap، قاعدة الخرائط العمومية، مقروءة مباشرة. ما كاين حتى شي محطة مخترعة و ما كاين حتى شي إحداثيات متولدة. فين الخريطة ما عندهاش المعلومة، التطبيق كيقول «غير معروف» بدل ما يخمن.',
+    'about.missing':'شنو كيحتاج سيرفر ولا مفتاح مدفوع','about.m1':'الحالة المباشرة (متاحة ولا مشغولة): كتحتاج API ديال شبكة شحن و سيرفر صغير يحفظ المفتاح. OpenStreetMap ما عندهاش هاد المعلومة، داكشي علاش التطبيق دايما كيبين «غير معروفة».',
+    'about.m2':'الأثمنة بالكيلوواط ساعة: كتبان غير إلا كانت الخريطة فيها علامة الثمن. الأثمنة الحقيقية كتحتاج APIs ديال الشركات.',
+    'about.m3':'الحسابات، المراجعات و التبليغات المشتركة: كتحتاج قاعدة بيانات (Supabase ولا شي حاجة بحالها). دابا المفضلة، المراجعات و التبليغات كيبقاو فهاد الجهاز.',
+    'about.m4':'المسافة و الوقت بالطريق: سيرفر OSRM العمومي، على قدر المستطاع، بلا ضمان.',
+    'about.m5':'خرائط Google ولا Mapbox كتحتاج مفتاح مدفوع، و ما يمكنش يتخبا فالصفحة. الخريطة كتستعمل خرائط مبنية على OpenStreetMap.',
+    'about.cover':'التغطية','about.coverNote':'تغطية OpenStreetMap كثيفة فأوروبا و ضعيفة فالمغرب. محطة ناقصة كتعني بلي حتى حد ما رسمها، ماشي بلي ما كايناش.',
+    'about.licence':'رخصة البيانات: ODbL. الخرائط: CARTO و مساهمين OpenStreetMap.',
+    'nav.apple':'Apple Maps','nav.google':'Google Maps','nav.geo':'تطبيق الخرائط ديالك'},
+  es:{dir:'ltr',name:'Español',
+    tagline:'¿Dónde cargo?',
+    'search.ph':'Buscar una ciudad, una dirección o un punto',
+    'btn.nearest':'El más cercano','btn.here':'Mi ubicación','btn.navigate':'Iniciar navegación','btn.share':'Compartir',
+    'btn.fav':'Favorito','btn.unfav':'En favoritos','btn.retry':'Reintentar','btn.close':'Cerrar','btn.save':'Guardar',
+    'btn.cancel':'Cancelar','btn.delete':'Borrar','btn.export':'Exportar','btn.add':'Añadir','btn.calc':'Distancia por carretera',
+    'btn.back':'Volver','btn.map':'Ver en el mapa',
+    'sheet.stations':'Puntos','sheet.nearest':'Los 10 más cercanos','sheet.detail':'Punto','sheet.favs':'Favoritos',
+    'sheet.history':'Visitados','sheet.settings':'Ajustes','sheet.admin':'Admin','sheet.about':'Sobre los datos',
+    'sheet.results':'Resultados','sheet.reviews':'Opiniones','sheet.report':'Informar de un problema',
+    'sort.nearest':'Más cercano','sort.fastest':'Más rápido','sort.free':'Más barato',
+    'f.ac':'AC','f.dc':'DC','f.fast':'Rápido 43kW+','f.ultra':'Ultra 150kW+','f.free':'Gratis','f.open':'Abierto 24/7',
+    'f.avail':'Disponible','f.radius':'Radio','f.title':'Filtros','f.clear':'Borrar',
+    'f.note':'El filtro de disponibilidad no es posible: no hay ninguna fuente de estado en vivo conectada (ver Sobre los datos).',
+    'status.unknown':'Estado de carga desconocido','status.available':'Disponible','status.busy':'Ocupado','status.out':'Fuera de servicio',
+    'd.address':'Dirección','d.distance':'Distancia en línea recta','d.road':'Distancia por carretera','d.eta':'Tiempo de viaje',
+    'd.status':'Estado','d.ports':'Puntos de carga','d.connectors':'Conectores','d.power':'Potencia máxima','d.price':'Precio',
+    'd.hours':'Horario','d.operator':'Operador','d.phone':'Teléfono','d.website':'Web','d.updated':'Última actualización OSM',
+    'd.capacity':'Capacidad','d.osm':'Ver en OpenStreetMap','d.id':'Objeto OSM','d.access':'Acceso',
+    'msg.locating':'Buscando tu posición...',
+    'perm.body':'Para encontrar el punto más cercano, la app necesita tu posición. Se lee en tu teléfono y no se envía a ningún sitio.','msg.denied':'Permiso de ubicación denegado. Elige un país o busca una ciudad, o permite la ubicación en el navegador.',
+    'msg.nogeo':'El dispositivo no dio posición. Elige un país o busca una ciudad.','msg.loading':'Cargando puntos reales de OpenStreetMap...',
+    'msg.none':'No hay ningún punto de carga mapeado en esta zona','msg.noneHint':'Es un hueco en OpenStreetMap, no prueba de que no exista. Aleja el mapa, sube el radio o añade el punto a OSM.',
+    'msg.error':'El servidor de OpenStreetMap no respondió. Inténtalo otra vez.',
+    'msg.offline':'Estás sin conexión. Mostrando el último resultado guardado en este dispositivo.',
+    'msg.cached':'Guardado en este dispositivo','msg.zoomIn':'Acerca el mapa para cargar los puntos de esta zona','msg.searching':'Buscando...',
+    'msg.found':'puntos encontrados','msg.navigating':'Abriendo tu app de mapas','msg.copied':'Enlace copiado','msg.saved':'Guardado en este dispositivo',
+    'msg.added':'Punto guardado en este dispositivo','msg.deleted':'Borrado',
+    'data.source':'Datos: colaboradores de OpenStreetMap (ODbL), leídos en vivo desde la API Overpass.',
+    'data.snapshot':'Datos del mapa a','data.live':'Disponibilidad en vivo: no conectada',
+    'rev.title':'Opiniones','rev.empty':'Aún no hay opiniones guardadas en este dispositivo.','rev.add':'Escribir una opinión','rev.rating':'Valoración',
+    'rev.note':'Las opiniones se guardan solo en este dispositivo. Nadie más las ve y no se envían a ningún sitio.',
+    'rep.title':'Informar de un problema','rep.type':'¿Qué falla?','rep.closed':'Punto cerrado o desaparecido','rep.wrong':'Información incorrecta',
+    'rep.connector':'Conector o potencia incorrectos','rep.price':'Precio incorrecto','rep.other':'Otro','rep.detail':'Detalles (opcional)',
+    'rep.note':'Los informes se guardan solo en este dispositivo. Para corregir los datos para todos, edita el punto en OpenStreetMap.',
+    'set.lang':'Idioma','set.theme':'Tema','set.dark':'Oscuro','set.light':'Claro','set.units':'Unidades','set.cache':'Borrar datos guardados',
+    'set.country':'País','set.radius':'Radio de búsqueda',
+    'adm.title':'Admin local','adm.note':'Este panel funciona solo en este dispositivo: no hay base de datos compartida. Los puntos que añadas aquí solo aparecen en tu mapa. Para publicarlos para todos, añádelos a OpenStreetMap.',
+    'adm.add':'Añadir un punto','adm.name':'Nombre','adm.lat':'Latitud','adm.lon':'Longitud','adm.kw':'Potencia kW',
+    'adm.conn':'Conectores (separados por coma)','adm.mine':'Puntos añadidos en este dispositivo','adm.none':'Nada todavía.',
+    'adm.quality':'Calidad de datos del resultado actual','adm.total':'Puntos cargados','adm.noConn':'Sin conectores',
+    'adm.noPow':'Sin potencia','adm.noOp':'Sin operador','adm.stale':'Sin actualizar en 2 años','adm.export':'Exportar JSON',
+    'about.title':'Qué es real y qué falta','about.body':'Cada punto viene de OpenStreetMap, la base cartográfica pública, leída en vivo. Nada está inventado y ninguna coordenada se genera. Donde el mapa no tiene el dato, la app dice desconocido en lugar de adivinar.',
+    'about.missing':'Qué necesita un servidor o una clave de pago','about.m1':'Disponibilidad en vivo (libre u ocupado): necesita la API de una red de carga y un pequeño servidor para guardar su clave. OpenStreetMap no tiene ese dato, así que la app siempre muestra «desconocido».',
+    'about.m2':'Precios por kWh: solo se muestran si el mapa lleva etiqueta de precio. Las tarifas reales necesitan las APIs de los operadores.',
+    'about.m3':'Cuentas, opiniones e informes compartidos: necesitan una base de datos (Supabase o similar). Ahora favoritos, opiniones e informes se quedan en este dispositivo.',
+    'about.m4':'Distancia y tiempo por carretera: servidor público OSRM, sin garantía.',
+    'about.m5':'Las teselas de Google Maps o Mapbox necesitan una clave de pago, que no puede ir en la página. El mapa usa teselas basadas en OpenStreetMap.',
+    'about.cover':'Cobertura','about.coverNote':'La cobertura de OpenStreetMap es densa en Europa y escasa en Marruecos. Un punto ausente significa que nadie lo ha mapeado, no que no exista.',
+    'about.licence':'Licencia de datos: ODbL. Teselas: CARTO y colaboradores de OpenStreetMap.',
+    'nav.apple':'Apple Maps','nav.google':'Google Maps','nav.geo':'Tu app de mapas'}
+};
+
+/* ---------- 2. constants ---------- */
+const COUNTRIES = [
+ ['MA',31.8,-7.1,6,'MAD'],['DZ',28.0,1.7,6,'DZD'],['TN',33.9,9.5,7,'TND'],['LY',26.3,17.2,6,'LYD'],['EG',26.8,30.8,6,'EGP'],
+ ['SA',23.9,45.1,6,'SAR'],['AE',24.0,54.0,7,'AED'],['QA',25.3,51.2,8,'QAR'],['KW',29.3,47.5,8,'KWD'],['BH',26.0,50.5,9,'BHD'],
+ ['OM',21.0,57.0,6,'OMR'],['JO',31.3,36.4,7,'JOD'],['LB',33.9,35.9,8,'LBP'],['PS',31.9,35.2,8,'ILS'],['IL',31.4,35.0,7,'ILS'],
+ ['TR',39.0,35.0,6,'TRY'],['IR',32.4,53.7,5,'IRR'],['IQ',33.2,43.7,6,'IQD'],['SY',34.8,38.9,7,'SYP'],['YE',15.5,47.5,6,'YER'],
+ ['FR',46.6,2.4,6,'EUR'],['ES',40.2,-3.7,6,'EUR'],['PT',39.5,-8.0,6,'EUR'],['IT',42.8,12.5,6,'EUR'],['DE',51.2,10.4,6,'EUR'],
+ ['NL',52.2,5.5,7,'EUR'],['BE',50.6,4.6,7,'EUR'],['LU',49.8,6.1,8,'EUR'],['CH',46.8,8.2,7,'CHF'],['AT',47.6,14.1,6,'EUR'],
+ ['GB',54.0,-2.4,6,'GBP'],['IE',53.2,-8.0,6,'EUR'],['DK',56.0,9.5,6,'DKK'],['SE',62.0,15.0,5,'SEK'],['NO',64.0,11.0,5,'NOK'],
+ ['FI',64.5,26.0,5,'EUR'],['IS',64.9,-18.6,6,'ISK'],['PL',52.1,19.4,6,'PLN'],['CZ',49.8,15.5,7,'CZK'],['SK',48.7,19.5,7,'EUR'],
+ ['HU',47.1,19.5,7,'HUF'],['RO',45.9,25.0,6,'RON'],['BG',42.7,25.5,7,'BGN'],['GR',39.0,22.0,6,'EUR'],['HR',45.1,15.2,7,'EUR'],
+ ['SI',46.1,14.8,8,'EUR'],['RS',44.0,20.9,7,'RSD'],['BA',43.9,17.7,7,'BAM'],['ME',42.7,19.3,8,'EUR'],['MK',41.6,21.7,8,'MKD'],
+ ['AL',41.1,20.1,8,'ALL'],['EE',58.7,25.5,7,'EUR'],['LV',56.9,24.6,7,'EUR'],['LT',55.2,23.9,7,'EUR'],['UA',48.4,31.2,6,'UAH'],
+ ['MD',47.2,28.5,7,'MDL'],['BY',53.7,27.9,6,'BYN'],['RU',57.0,60.0,3,'RUB'],['GE',42.3,43.4,7,'GEL'],['AM',40.1,45.0,8,'AMD'],
+ ['AZ',40.3,47.9,7,'AZN'],['KZ',48.0,66.9,4,'KZT'],['UZ',41.4,64.6,5,'UZS'],['US',39.8,-98.6,4,'USD'],['CA',56.1,-106.3,4,'CAD'],
+ ['MX',23.6,-102.5,5,'MXN'],['BR',-14.2,-51.9,4,'BRL'],['AR',-38.4,-63.6,4,'ARS'],['CL',-35.7,-71.5,4,'CLP'],['CO',4.6,-74.3,5,'COP'],
+ ['PE',-9.2,-75.0,5,'PEN'],['UY',-32.5,-55.8,6,'UYU'],['EC',-1.8,-78.2,6,'USD'],['BO',-16.3,-63.6,5,'BOB'],['PY',-23.4,-58.4,5,'PYG'],
+ ['VE',6.4,-66.6,5,'VES'],['CR',9.7,-84.8,7,'CRC'],['PA',8.5,-80.8,7,'PAB'],['DO',18.7,-70.2,7,'DOP'],['CU',21.5,-77.8,6,'CUP'],
+ ['NG',9.1,8.7,5,'NGN'],['GH',7.9,-1.0,6,'GHS'],['SN',14.5,-14.5,6,'XOF'],['CI',7.5,-5.5,6,'XOF'],['CM',5.7,12.7,5,'XAF'],
+ ['KE',-0.2,37.9,6,'KES'],['TZ',-6.4,34.9,5,'TZS'],['UG',1.4,32.3,7,'UGX'],['RW',-1.9,29.9,8,'RWF'],['ET',9.1,40.5,5,'ETB'],
+ ['ZA',-30.6,22.9,5,'ZAR'],['NA',-22.9,18.5,5,'NAD'],['BW',-22.3,24.7,5,'BWP'],['MU',-20.3,57.6,9,'MUR'],['MG',-18.8,46.9,5,'MGA'],
+ ['CN',35.9,104.2,3,'CNY'],['JP',36.2,138.3,5,'JPY'],['KR',36.5,127.9,6,'KRW'],['IN',22.4,79.0,4,'INR'],['PK',30.4,69.3,5,'PKR'],
+ ['BD',23.7,90.4,6,'BDT'],['LK',7.9,80.8,7,'LKR'],['NP',28.4,84.1,6,'NPR'],['SG',1.35,103.82,11,'SGD'],['MY',4.1,102.0,5,'MYR'],
+ ['TH',15.9,101.0,5,'THB'],['VN',14.1,108.3,5,'VND'],['PH',12.9,121.8,5,'PHP'],['ID',-2.5,118.0,4,'IDR'],['AU',-25.3,133.8,3,'AUD'],
+ ['NZ',-41.0,174.9,5,'NZD']
+];
+const MOROCCO_CITIES = [
+ ['Casablanca','الدار البيضاء',33.5731,-7.5898],['Rabat','الرباط',34.0209,-6.8416],['Salé','سلا',34.0531,-6.7985],
+ ['Kénitra','القنيطرة',34.2610,-6.5802],['Tanger','طنجة',35.7595,-5.8340],['Tétouan','تطوان',35.5785,-5.3684],
+ ['Fès','فاس',34.0331,-5.0003],['Meknès','مكناس',33.8935,-5.5473],['Marrakech','مراكش',31.6295,-7.9811],
+ ['Agadir','أكادير',30.4278,-9.5981],['El Jadida','الجديدة',33.2316,-8.5007],['Safi','آسفي',32.2994,-9.2372],
+ ['Oujda','وجدة',34.6814,-1.9086],['Nador','الناظور',35.1681,-2.9335],['Béni Mellal','بني ملال',32.3373,-6.3498],
+ ['Ouarzazate','ورزازات',30.9189,-6.8934],['Laâyoune','العيون',27.1536,-13.2033],['Mohammedia','المحمدية',33.6861,-7.3830],
+ ['Khouribga','خريبكة',32.8811,-6.9063],['Essaouira','الصويرة',31.5085,-9.7595]
+];
+const SOCKETS = {
+ 'socket:type2':{id:'type2',dc:false,label:'Type 2'},
+ 'socket:type2_combo':{id:'ccs',dc:true,label:'CCS'},
+ 'socket:type1':{id:'type1',dc:false,label:'Type 1'},
+ 'socket:type1_combo':{id:'ccs1',dc:true,label:'CCS1'},
+ 'socket:chademo':{id:'chademo',dc:true,label:'CHAdeMO'},
+ 'socket:tesla_supercharger':{id:'tesla_sc',dc:true,label:'Tesla Supercharger'},
+ 'socket:tesla_destination':{id:'tesla_dest',dc:false,label:'Tesla Destination'},
+ 'socket:schuko':{id:'schuko',dc:false,label:'Schuko'},
+ 'socket:cee_blue':{id:'cee_blue',dc:false,label:'CEE blue'},
+ 'socket:cee_red_16a':{id:'cee_red',dc:false,label:'CEE red 16A'},
+ 'socket:cee_red_32a':{id:'cee_red',dc:false,label:'CEE red 32A'},
+ 'socket:type3c':{id:'type3c',dc:false,label:'Type 3C'},
+ 'socket:gb_t':{id:'gbt_ac',dc:false,label:'GB/T AC'},
+ 'socket:gb_t_dc':{id:'gbt_dc',dc:true,label:'GB/T DC'}
+};
+const FILTER_CONNECTORS = ['type2','ccs','chademo','tesla_sc','tesla_dest','type1','gbt_ac','gbt_dc'];
+const OVERPASS = [
+ 'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+ 'https://overpass-api.de/api/interpreter',
+ 'https://z.overpass-api.de/api/interpreter'
+];
+
+/* ---------- 3. tiny helpers ---------- */
+const $ = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem('cf.'+k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem('cf.'+k,JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem('cf.'+k); }catch(e){} }
+};
+const S = {
+  lang: store.get('lang','ar'),
+  theme: store.get('theme','light'),
+  radius: store.get('radius',25),
+  country: store.get('country','MA'),
+  stations: [], view: 'list', selected: null, origin: null,
+  loading:false, lastQuery:null, sort:'nearest', filters:{conn:[],dc:null,power:null,fee:null,open24:false},
+  snapshot:null, source:null, offline:false, addressCache: store.get('addr',{})
+};
+function t(k){ const L=I18N[S.lang]||I18N.en; return L[k]!=null?L[k]:(I18N.en[k]!=null?I18N.en[k]:k); }
+function countryName(code){
+  try{ return new Intl.DisplayNames([S.lang==='ar'?'ar':S.lang],{type:'region'}).of(code)||code; }catch(e){ return code; }
+}
+function countryMeta(code){ return COUNTRIES.find(c=>c[0]===code)||['MA',31.8,-7.1,6,'MAD']; }
+function fmtKm(km){
+  if(km==null||isNaN(km)) return '';
+  return km<1 ? Math.round(km*1000)+' m' : (km<10? km.toFixed(1):Math.round(km))+' km';
+}
+function fmtMin(sec){
+  if(sec==null) return '';
+  const m=Math.round(sec/60);
+  return m<60? m+' min' : Math.floor(m/60)+'h '+String(m%60).padStart(2,'0');
+}
+function fmtDate(iso){
+  if(!iso) return '';
+  try{ return new Date(iso).toLocaleDateString(S.lang==='ar'?'ar-MA':S.lang,{year:'numeric',month:'short',day:'numeric'}); }catch(e){ return iso.slice(0,10); }
+}
+function fmtDateTime(iso){
+  if(!iso) return '';
+  try{ return new Date(iso).toLocaleString(S.lang==='ar'?'ar-MA':S.lang,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return iso; }
+}
+function toast(msg){
+  const d=document.createElement('div'); d.className='toast'; d.textContent=msg; document.body.appendChild(d);
+  setTimeout(()=>{d.style.opacity='0';d.style.transition='opacity .3s';setTimeout(()=>d.remove(),320)},2200);
+}
+function haversine(a,b){
+  const R=6371,rad=x=>x*Math.PI/180;
+  const dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon);
+  const s=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(s));
+}
+function parseKw(v){
+  if(v==null) return null;
+  const s=String(v).toLowerCase().replace(',','.');
+  let m=s.match(/([\d.]+)\s*kw/); if(m) return parseFloat(m[1]);
+  m=s.match(/([\d.]+)\s*w/); if(m) return parseFloat(m[1])/1000;
+  m=s.match(/([\d.]+)/); if(m){ const n=parseFloat(m[1]); return n>1000? n/1000 : n; }
+  return null;
+}
+
+/* ---------- 4. data layer: OpenStreetMap via Overpass ---------- */
+async function overpassFetch(query){
+  let lastErr=null;
+  for(const ep of OVERPASS){
+    const ctrl=new AbortController();
+    const timer=setTimeout(()=>ctrl.abort(),26000);
+    try{
+      const res=await fetch(ep,{method:'POST',signal:ctrl.signal,
+        headers:{'Accept':'application/json','Content-Type':'application/x-www-form-urlencoded'},
+        body:'data='+encodeURIComponent(query)});
+      clearTimeout(timer);
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const j=await res.json();
+      if(!j||!Array.isArray(j.elements)) throw new Error('bad payload');
+      S.source=ep;
+      return j;
+    }catch(e){ clearTimeout(timer); lastErr=e; }
+  }
+  throw lastErr||new Error('all endpoints failed');
+}
+function bboxStr(b){ return [b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].map(x=>x.toFixed(4)).join(','); }
+function overpassQuery(bb,limit){
+  const q='('+(typeof bb==='string'?bb:bboxStr(bb))+')';
+  return '[out:json][timeout:30];('+
+    'node["amenity"="charging_station"]'+q+';'+
+    'way["amenity"="charging_station"]'+q+';'+
+    'relation["amenity"="charging_station"]'+q+';'+
+    'node["man_made"="charge_point"]'+q+';'+
+    'node["amenity"="fuel"]["fuel:electricity"="yes"]'+q+';'+
+    'way["amenity"="fuel"]["fuel:electricity"="yes"]'+q+';'+
+    ');out center meta '+(limit||450)+';';
+}
+const MAX_SPAN=1.6;
+function clampBBox(b){
+  const s=b.getSouth(),w=b.getWest(),n=b.getNorth(),e=b.getEast();
+  if((n-s)<=MAX_SPAN&&(e-w)<=MAX_SPAN) return {bbox:b,clipped:false};
+  const cLat=(n+s)/2,cLon=(w+e)/2,half=MAX_SPAN/2;
+  return {bbox:L.latLngBounds([cLat-half,cLon-half],[cLat+half,cLon+half]),clipped:true};
+}
+function normStation(e){
+  const tg=e.tags||{};
+  const lat=(e.lat!=null?e.lat:(e.center&&e.center.lat));
+  const lon=(e.lon!=null?e.lon:(e.center&&e.center.lon));
+  if(lat==null||lon==null) return null;
+  if(tg.bicycle==='yes'&&tg.motorcar==='no') return null;
+  const sockets=[];
+  Object.keys(tg).forEach(k=>{
+    if(!k.startsWith('socket:')) return;
+    const parts=k.split(':');
+    if(parts.length!==2) return;
+    const def=SOCKETS[k]; if(!def) return;
+    const raw=tg[k];
+    let n=parseInt(raw,10); if(isNaN(n)) n=(raw==='yes'?1:null);
+    const kw=parseKw(tg[k+':output']);
+    sockets.push({id:def.id,label:def.label,dc:def.dc,count:n,kw:kw});
+  });
+  const stationKw=parseKw(tg['charging_station:output'])||parseKw(tg['socket:type2_combo:output'])||null;
+  const maxKw=sockets.reduce((m,s)=>Math.max(m,s.kw||0),stationKw||0)||null;
+  const hasDC=sockets.some(s=>s.dc);
+  const hasAC=sockets.some(s=>!s.dc);
+  const fee=tg.fee==='no'?'free':(tg.fee==='yes'?'paid':null);
+  const ports=sockets.reduce((a,s)=>a+(s.count||0),0)||(parseInt(tg.capacity,10)||null);
+  return {
+    id:e.type+'/'+e.id, lat:lat, lon:lon, tags:tg,
+    name:tg.name||tg.brand||tg.operator||tg['operator:short']||null,
+    operator:tg.operator||tg.brand||null,
+    street:[tg['addr:housenumber'],tg['addr:street']].filter(Boolean).join(' ')||null,
+    city:tg['addr:city']||tg['addr:suburb']||null,
+    phone:tg.phone||tg['contact:phone']||null,
+    website:tg.website||tg['contact:website']||tg.url||null,
+    hours:tg.opening_hours||null,
+    fee:fee, charge:tg.charge||tg['charge:description']||null,
+    access:tg.access||null,
+    sockets:sockets, maxKw:maxKw, hasDC:hasDC, hasAC:hasAC, ports:ports,
+    capacity:parseInt(tg.capacity,10)||null,
+    updated:e.timestamp||null, version:e.version||null,
+    fuelStation:tg.amenity==='fuel'||false,
+    local:false, status:'unknown'
+  };
+}
+function cacheKey(bb){ return 'q:'+bb; }
+function cacheGet(k){
+  const all=store.get('cache',{}); const e=all[k];
+  if(!e) return null;
+  if(Date.now()-e.t>6*3600*1000) return null;
+  return e;
+}
+function cacheSet(k,v){
+  const all=store.get('cache',{});
+  const keys=Object.keys(all);
+  if(keys.length>24){ keys.slice(0,keys.length-24).forEach(x=>delete all[x]); }
+  all[k]={t:Date.now(),v:v};
+  try{ store.set('cache',all); }catch(e){ store.del('cache'); }
+}
+function localStations(){
+  return store.get('local',[]).map(s=>({...s,local:true,status:'unknown',sockets:s.sockets||[],hasDC:(s.sockets||[]).some(x=>x.dc),hasAC:(s.sockets||[]).some(x=>!x.dc)}));
+}
+async function loadArea(bbox,opts){
+  opts=opts||{};
+  const cl=clampBBox(bbox); bbox=cl.bbox; S.clipped=cl.clipped;
+  const key=cacheKey(bboxStr(bbox));
+  const hit=cacheGet(key);
+  S.loading=true; S.offline=false;
+  if(!opts.silent) renderList();
+  try{
+    let elements, snapshot=null;
+    if(hit){ elements=hit.v.elements; snapshot=hit.v.snapshot; S.offline=true; }
+    else{
+      const j=await overpassFetch(overpassQuery(bbox));
+      elements=j.elements||[];
+      snapshot=(j.osm3s&&j.osm3s.timestamp_osm_base)||null;
+      cacheSet(key,{elements:elements,snapshot:snapshot});
+    }
+    S.snapshot=snapshot;
+    const seen={}; const out=[];
+    elements.forEach(e=>{ const s=normStation(e); if(s&&!seen[s.id]){ seen[s.id]=1; out.push(s); } });
+    localStations().forEach(s=>{ if(!seen[s.id]) out.push(s); });
+    S.stations=out;
+    if(S.origin){
+      S.stations.forEach(s=>{ s.air=haversine(S.origin,{lat:s.lat,lon:s.lon}); });
+    }
+    S.loading=false;
+    renderAll();
+    return true;
+  }catch(e){
+    S.loading=false;
+    const last=store.get('last',null);
+    if(last&&last.stations){ S.stations=last.stations; S.offline=true; S.snapshot=last.snapshot; toast(t('msg.offline')); renderAll(); return false; }
+    renderError();
+    return false;
+  }
+}
+function saveLast(){
+  try{ store.set('last',{stations:S.stations.slice(0,400),snapshot:S.snapshot,ts:Date.now()}); }catch(e){}
+}
+
+/* ---------- 5. geocoding ---------- */
+let geoThrottle=Promise.resolve();
+async function searchPlaces(q){
+  const lang=S.lang==='ar'?'ar':S.lang;
+  try{
+    const r=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=6&lang='+lang);
+    if(!r.ok) throw new Error('photon '+r.status);
+    const j=await r.json();
+    return (j.features||[]).map(f=>{
+      const p=f.properties||{}, c=f.geometry.coordinates;
+      const parts=[p.name,p.street,p.city||p.county,p.state,p.country].filter(Boolean);
+      return {name:p.name||p.city||q, detail:parts.slice(1).join(', '), lat:c[1], lon:c[0], type:p.type, cc:p.countrycode};
+    });
+  }catch(e){
+    try{
+      const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q='+encodeURIComponent(q)+'&accept-language='+lang);
+      const j=await r.json();
+      return j.map(x=>({name:x.name, detail:x.display_name, lat:parseFloat(x.lat), lon:parseFloat(x.lon), type:x.type}));
+    }catch(e2){ return []; }
+  }
+}
+function reverseGeocode(lat,lon){
+  const k=lat.toFixed(4)+','+lon.toFixed(4);
+  if(S.addressCache[k]) return Promise.resolve(S.addressCache[k]);
+  return new Promise(resolve=>{
+    geoThrottle=geoThrottle.then(async()=>{
+      try{
+        const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat='+lat+'&lon='+lon+'&accept-language='+(S.lang==='ar'?'ar':S.lang));
+        const j=await r.json();
+        const a=j.address||{};
+        const txt=[a.road,a.house_number,a.suburb||a.neighbourhood,a.city||a.town||a.village,a.country].filter(Boolean).join(', ');
+        const val=txt||j.display_name||null;
+        if(val){ S.addressCache[k]=val; store.set('addr',S.addressCache); }
+        resolve(val);
+      }catch(e){ resolve(null); }
+      await new Promise(r=>setTimeout(r,1100));
+    });
+    setTimeout(()=>resolve(S.addressCache[k]||null),15000);
+  });
+}
+/* road distance + drive time from the public OSRM demo, best effort */
+async function roadDistances(origin,list){
+  if(!origin||!list.length) return null;
+  const coords=[[origin.lon,origin.lat]].concat(list.map(s=>[s.lon,s.lat]));
+  const url='https://router.project-osrm.org/table/v1/driving/'+coords.map(c=>c[0].toFixed(5)+','+c[1].toFixed(5)).join(';')+'?annotations=distance,duration&sources=0';
+  try{
+    const r=await fetch(url); if(!r.ok) return null;
+    const j=await r.json(); if(j.code!=='Ok') return null;
+    return {dist:j.distances&&j.distances[0], dur:j.durations&&j.durations[0]};
+  }catch(e){ return null; }
+}
+
+/* ---------- 6. map ---------- */
+let map=null, tileLayer=null, cluster=null, userMarker=null, selMarker=null, suppressMove=false, moveTimer=null;
+function setTiles(){
+  if(!map) return;
+  if(tileLayer) map.removeLayer(tileLayer);
+  tileLayer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+  document.documentElement.dataset.theme=S.theme;
+}
+function pinIcon(s){
+  const cls=s.local?'local':(s.maxKw>=150?'ultra':(s.maxKw>=43?'fast':(s.maxKw?'slow':'unknown')));
+  const label=s.maxKw?Math.round(s.maxKw):'?';
+  return L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,30],
+    html:'<div class="pin '+cls+(s.id===S.selected?' sel':'')+'"><span>'+label+'</span></div>'});
+}
+function renderMarkers(){
+  if(!cluster) return;
+  cluster.clearLayers();
+  filtered().forEach(s=>{
+    const m=L.marker([s.lat,s.lon],{icon:pinIcon(s),title:s.name||''});
+    m.on('click',()=>selectStation(s.id,false));
+    s._marker=m; cluster.addLayer(m);
+  });
+}
+function placeUser(){
+  if(!map||!S.origin) return;
+  if(userMarker) map.removeLayer(userMarker);
+  userMarker=L.marker([S.origin.lat,S.origin.lon],{icon:L.divIcon({className:'',html:'<div class="usermark"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:1000}).addTo(map);
+}
+function onMapMove(){
+  if(suppressMove) return;
+  clearTimeout(moveTimer);
+  moveTimer=setTimeout(()=>{
+    if(!map) return;
+    if(map.getZoom()<9){ S.stations=[]; S.view='list'; renderAll('msg.zoomIn'); return; }
+    S.mode='area';
+    loadArea(map.getBounds());
+  },750);
+}
+
+/* ---------- 7. rendering ---------- */
+function filtered(){
+  let arr=S.stations.slice();
+  const f=S.filters;
+  if(f.conn.length) arr=arr.filter(s=>f.conn.some(c=>s.sockets.some(x=>x.id===c)));
+  if(f.dc==='dc') arr=arr.filter(s=>s.hasDC);
+  if(f.dc==='ac') arr=arr.filter(s=>s.hasAC);
+  if(f.power) arr=arr.filter(s=>(s.maxKw||0)>=f.power);
+  if(f.fee==='free') arr=arr.filter(s=>s.fee==='free');
+  if(f.fee==='paid') arr=arr.filter(s=>s.fee==='paid');
+  if(f.open24) arr=arr.filter(s=>/24\/7/.test(s.hours||''));
+  if(S.origin&&S.mode==='nearest'&&S.radius){
+    arr=arr.filter(s=>{ const d=(s.air!=null?s.air:haversine(S.origin,{lat:s.lat,lon:s.lon})); return d<=S.radius; });
+  }
+  const dist=s=> (s.roadKm!=null? s.roadKm : (s.air!=null?s.air:(S.origin?haversine(S.origin,{lat:s.lat,lon:s.lon}):null)));
+  if(S.sort==='fastest') arr.sort((a,b)=>(b.maxKw||0)-(a.maxKw||0));
+  else if(S.sort==='free') arr.sort((a,b)=>{ const fa=a.fee==='free'?0:1, fb=b.fee==='free'?0:1; if(fa!==fb) return fa-fb; const da=dist(a),db=dist(b); return (da==null?1e9:da)-(db==null?1e9:db); });
+  else arr.sort((a,b)=>{ const da=dist(a),db=dist(b); return (da==null?1e9:da)-(db==null?1e9:db); });
+  return arr;
+}
+function statusTag(s){
+  return '<span class="tag w" title="'+esc(t('status.unknown'))+'">● '+esc(t('status.unknown'))+'</span>';
+}
+function powerTag(s){
+  if(s.maxKw) return '<span class="tag '+(s.maxKw>=150?'b':'g')+'">⚡ <bdi>'+Math.round(s.maxKw)+' kW</bdi></span>';
+  return '<span class="tag">⚡ ?</span>';
+}
+function connTag(s){
+  if(!s.sockets.length) return '<span class="tag">🔌 ?</span>';
+  const ids=[...new Set(s.sockets.map(x=>x.label))];
+  return '<span class="tag">🔌 '+esc(ids.slice(0,3).join(' · '))+(ids.length>3?' +'+(ids.length-3):'')+'</span>';
+}
+function feeTag(s){
+  if(s.fee==='free') return '<span class="tag g">'+esc(t('f.free'))+'</span>';
+  if(s.fee==='paid') return '<span class="tag">💰 '+esc(t('d.price'))+'</span>';
+  return '';
+}
+function cardHtml(s,rank){
+  const d=(s.roadKm!=null?s.roadKm:(s.air!=null?s.air:(S.origin?haversine(S.origin,{lat:s.lat,lon:s.lon}):null)));
+  return '<div class="card tap'+(s.id===S.selected?' sel':'')+'" data-id="'+esc(s.id)+'">'+
+    (rank&&rank<=3?'<span class="badge-rank">#'+rank+'</span>':'')+
+    '<div class="row between">'+
+      '<div class="stack"><span class="name">'+esc(s.name||t('sheet.detail'))+'</span>'+
+      '<span class="meta">'+esc(s.operator||s.city||s.street||('OSM '+s.id))+'</span></div>'+
+      '<span class="dist">'+(d!=null?'<bdi>'+fmtKm(d)+'</bdi>':'')+'</span>'+
+    '</div>'+
+    '<div class="tags">'+powerTag(s)+connTag(s)+feeTag(s)+
+      (s.local?'<span class="tag w">'+esc(t('adm.mine'))+'</span>':'')+
+      statusTag(s)+'</div>'+
+    '</div>';
+}
+function renderList(msgKey){
+  const arr=filtered();
+  const body=$('#sheetBody');
+  $('#sheetTitle').textContent = S.mode==='nearest'? t('sheet.nearest') : t('sheet.stations');
+  $('#sheetCount').textContent = arr.length? arr.length+' '+t('msg.found') : '';
+  let html='';
+  html+=filterBar();
+  if(S.loading){ html+='<div class="spinner"></div><div class="empty">'+esc(t('msg.loading'))+'</div>'; }
+  else if(msgKey){ html+='<div class="empty"><span class="big">🗺️</span>'+esc(t(msgKey))+'</div>'; }
+  else if(!arr.length){
+    html+='<div class="empty"><span class="big">🔌</span><b>'+esc(t('msg.none'))+'</b><br><span style="font-size:12.5px">'+esc(t('msg.noneHint'))+'</span></div>';
+    html+=dataNote();
+  } else {
+    html+=arr.slice(0,150).map((s,i)=>cardHtml(s,i+1)).join('');
+    if(S.clipped) html+='<div class="note warn">'+esc(t('msg.zoomIn'))+'</div>';
+    html+=dataNote();
+  }
+  body.innerHTML=html;
+  bindList();
+}
+function dataNote(){
+  let s='<div class="note">'+esc(t('data.source'))+'<br>';
+  if(S.snapshot) s+=esc(t('data.snapshot'))+' '+esc(fmtDateTime(S.snapshot))+'<br>';
+  if(S.offline) s+='<b>'+esc(t('msg.cached'))+'</b><br>';
+  s+='<span style="color:var(--warn)">'+esc(t('data.live'))+'</span>';
+  s+=' <a href="#" id="aboutLink">'+esc(t('sheet.about'))+'</a></div>';
+  return s;
+}
+function filterBar(){
+  const f=S.filters;
+  let cityRow='';
+  if(S.country==='MA'&&S.mode!=='nearest'){
+    cityRow='<div class="chiprow">'+MOROCCO_CITIES.map(c=>'<button class="chip" data-city="'+c[2]+','+c[3]+'">'+esc(S.lang==='ar'?c[1]:c[0])+'</button>').join('')+'</div>';
+  }
+  const chip=(k,label,on,extra)=>'<button class="chip'+(on?' on':'')+'" '+extra+' data-f="'+k+'">'+esc(label)+'</button>';
+  let h=cityRow+'<div class="chiprow">';
+  h+=chip('dc',t('f.dc'),f.dc==='dc');
+  h+=chip('ac',t('f.ac'),f.dc==='ac');
+  h+=chip('fast',t('f.fast'),f.power===43);
+  h+=chip('ultra',t('f.ultra'),f.power===150);
+  h+=chip('free',t('f.free'),f.fee==='free');
+  h+=chip('open24',t('f.open'),f.open24);
+  h+='</div>';
+  h+='<div class="chiprow">';
+  FILTER_CONNECTORS.forEach(c=>{
+    const label=(Object.values(SOCKETS).find(x=>x.id===c)||{}).label||c;
+    h+=chip('conn:'+c,label,f.conn.includes(c));
+  });
+  h+='</div>';
+  if(S.mode==='nearest'){
+    h+='<div class="chiprow">';
+    [1,5,10,25,50,100].forEach(r=>{ h+=chip('r:'+r,r+' km',S.radius===r); });
+    h+='</div>';
+  }
+  h+='<div class="chiprow">';
+  ['nearest','fastest','free'].forEach(k=>{ h+='<button class="chip'+(S.sort===k?' on':'')+'" data-sort="'+k+'">'+esc(t('sort.'+k))+'</button>'; });
+  h+='</div>';
+  return h;
+}
+function bindList(){
+  $$('#sheetBody .card').forEach(el=>{
+    el.onclick=()=>selectStation(el.dataset.id,true);
+  });
+  $$('#sheetBody [data-city]').forEach(el=>{
+    el.onclick=()=>{
+      const [la,lo]=el.dataset.city.split(',').map(Number);
+      S.origin={lat:la,lon:lo}; S.mode='area'; placeUser();
+      suppressMove=true; map.setView([la,lo],12); setTimeout(()=>suppressMove=false,900);
+      loadArea(map.getBounds());
+    };
+  });
+  $$('#sheetBody .chip').forEach(el=>{
+    el.onclick=()=>{
+      const k=el.dataset.f;
+      if(el.dataset.sort){ S.sort=el.dataset.sort; renderAll(); return; }
+      if(k==='dc') S.filters.dc=S.filters.dc==='dc'?null:'dc';
+      else if(k==='ac') S.filters.dc=S.filters.dc==='ac'?null:'ac';
+      else if(k==='fast') S.filters.power=S.filters.power===43?null:43;
+      else if(k==='ultra') S.filters.power=S.filters.power===150?null:150;
+      else if(k==='free') S.filters.fee=S.filters.fee==='free'?null:'free';
+      else if(k==='open24') S.filters.open24=!S.filters.open24;
+      else if(k&&k.startsWith('conn:')){ const c=k.slice(5); const i=S.filters.conn.indexOf(c); if(i<0) S.filters.conn.push(c); else S.filters.conn.splice(i,1); }
+      else if(k&&k.startsWith('r:')){ S.radius=parseInt(k.slice(2),10); store.set('radius',S.radius); if(S.origin) loadArea(radiusBBox(S.origin,S.radius)); }
+      renderAll();
+    };
+  });
+  const a=$('#aboutLink'); if(a) a.onclick=(e)=>{ e.preventDefault(); openAbout(); };
+}
+
+/* ---------- 8. station detail ---------- */
+function radiusBBox(o,km){
+  const dLat=km/111, dLon=km/(111*Math.cos(o.lat*Math.PI/180)||1);
+  return L.latLngBounds([o.lat-dLat,o.lon-dLon],[o.lat+dLat,o.lon+dLon]);
+}
+function isFav(id){ return store.get('favs',[]).some(s=>s.id===id); }
+function toggleFav(s){
+  let favs=store.get('favs',[]);
+  if(favs.some(x=>x.id===s.id)) favs=favs.filter(x=>x.id!==s.id);
+  else favs.unshift({id:s.id,name:s.name,lat:s.lat,lon:s.lon,maxKw:s.maxKw,sockets:s.sockets,operator:s.operator,fee:s.fee,hours:s.hours,local:s.local});
+  store.set('favs',favs); toast(t('msg.saved'));
+}
+function pushVisited(s){
+  let v=store.get('visited',[]);
+  v=v.filter(x=>x.id!==s.id); v.unshift({id:s.id,name:s.name,lat:s.lat,lon:s.lon,ts:Date.now()});
+  store.set('visited',v.slice(0,60));
+}
+function navUrl(s){
+  const ua=navigator.userAgent||'';
+  const label=encodeURIComponent(s.name||'Charging station');
+  if(/android/i.test(ua)) return 'geo:'+s.lat+','+s.lon+'?q='+s.lat+','+s.lon+'('+label+')';
+  if(/iPad|iPhone|iPod/.test(ua)) return 'https://maps.apple.com/?daddr='+s.lat+','+s.lon+'&q='+label;
+  return 'https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lon+'&travelmode=driving';
+}
+function stationUrl(s){
+  return location.origin+location.pathname+'?lat='+s.lat.toFixed(5)+'&lon='+s.lon.toFixed(5)+'&z=16&s='+encodeURIComponent(s.id);
+}
+function reviewsOf(id){ return store.get('reviews',{})[id]||[]; }
+function reportsOf(id){ return store.get('reports',{})[id]||[]; }
+function renderDetail(){
+  const s=S.stations.find(x=>x.id===S.selected);
+  const body=$('#sheetBody');
+  if(!s){ S.view='list'; return renderList(); }
+  $('#sheetTitle').textContent=t('sheet.detail');
+  $('#sheetCount').textContent='';
+  const d=(s.roadKm!=null?s.roadKm:(s.air!=null?s.air:(S.origin?haversine(S.origin,{lat:s.lat,lon:s.lon}):null)));
+  const revs=reviewsOf(s.id);
+  const avg=revs.length? (revs.reduce((a,r)=>a+r.r,0)/revs.length):0;
+  let h='<div class="card" style="margin-top:2px">';
+  h+='<div class="row between"><div class="stack"><span class="name" style="white-space:normal;font-size:17px">'+esc(s.name||t('sheet.detail'))+'</span>';
+  h+='<span class="meta">'+esc(s.operator||'')+(s.operator?' · ':'')+'<a href="https://www.openstreetmap.org/'+esc(s.id)+'" target="_blank" rel="noopener">'+esc(s.id)+'</a></span></div></div>';
+  h+='<div class="tags">'+powerTag(s)+connTag(s)+feeTag(s)+statusTag(s)+'</div>';
+  h+='<div class="actions">'+
+     '<button class="btn primary" id="navBtn">🧭 '+esc(t('btn.navigate'))+'</button>'+
+     '<button class="btn" id="favBtn">'+(isFav(s.id)?'★ ':'☆ ')+esc(isFav(s.id)?t('btn.unfav'):t('btn.fav'))+'</button>'+
+     '</div>';
+  h+='<div class="actions">'+
+     '<button class="btn sm" id="shareBtn">↗ '+esc(t('btn.share'))+'</button>'+
+     '<button class="btn sm" id="revBtn">★ '+esc(t('rev.title'))+(revs.length?' ('+revs.length+')':'')+'</button>'+
+     '<button class="btn sm" id="repBtn">⚑ '+esc(t('sheet.report'))+'</button>'+
+     '</div></div>';
+  h+='<div class="card">';
+  h+='<div class="kv"><b>'+esc(t('d.status'))+'</b><span style="color:var(--warn)">'+esc(t('status.unknown'))+'</span></div>';
+  h+='<div class="kv"><b>'+esc(t('d.address'))+'</b><span id="addrVal">'+esc(s.street||s.city||'...')+'</span></div>';
+  if(d!=null) h+='<div class="kv"><b>'+esc(t('d.distance'))+'</b><span><bdi>'+esc(fmtKm(d))+'</bdi></span></div>';
+  if(s.roadKm!=null) h+='<div class="kv"><b>'+esc(t('d.road'))+'</b><span><bdi>'+esc(fmtKm(s.roadKm))+'</bdi></span></div>';
+  if(s.roadMin!=null) h+='<div class="kv"><b>'+esc(t('d.eta'))+'</b><span><bdi>'+esc(fmtMin(s.roadMin*60))+'</bdi></span></div>';
+  if(s.ports) h+='<div class="kv"><b>'+esc(t('d.ports'))+'</b><span>'+s.ports+'</span></div>';
+  if(s.sockets.length){
+    h+='<div class="kv"><b>'+esc(t('d.connectors'))+'</b><span>'+s.sockets.map(x=>esc(x.label)+(x.count?' ×'+x.count:'')+(x.kw?' <bdi>('+x.kw+' kW)</bdi>':'')).join('<br>')+'</span></div>';
+  } else {
+    h+='<div class="kv"><b>'+esc(t('d.connectors'))+'</b><span style="color:var(--warn)">?</span></div>';
+  }
+  h+='<div class="kv"><b>'+esc(t('d.power'))+'</b><span>'+(s.maxKw?'<bdi>'+Math.round(s.maxKw)+' kW</bdi>':'<span style="color:var(--warn)">?</span>')+'</span></div>';
+  h+='<div class="kv"><b>'+esc(t('d.price'))+'</b><span>'+(s.charge?esc(s.charge):(s.fee==='free'?esc(t('f.free')):(s.fee==='paid'?'💰 ?':'?')))+'</span></div>';
+  h+='<div class="kv"><b>'+esc(t('d.hours'))+'</b><span>'+(s.hours?esc(s.hours):'?')+'</span></div>';
+  h+='<div class="kv"><b>'+esc(t('d.operator'))+'</b><span>'+(s.operator?esc(s.operator):'?')+'</span></div>';
+  if(s.phone) h+='<div class="kv"><b>'+esc(t('d.phone'))+'</b><span><a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></span></div>';
+  if(s.website) h+='<div class="kv"><b>'+esc(t('d.website'))+'</b><span><a href="'+esc(s.website)+'" target="_blank" rel="noopener">'+esc(s.website.replace(/^https?:\/\//,'').slice(0,34))+'</a></span></div>';
+  if(s.access) h+='<div class="kv"><b>'+esc(t('d.access'))+'</b><span>'+esc(s.access)+'</span></div>';
+  h+='<div class="kv"><b>'+esc(t('d.updated'))+'</b><span>'+(s.updated?esc(fmtDate(s.updated)):'?')+'</span></div>';
+  h+='</div>';
+  h+='<div class="note warn">'+esc(t('status.unknown'))+'. '+esc(t('data.live'))+'. '+esc(t('about.m1'))+'</div>';
+  if(revs.length){
+    h+='<div class="card"><div class="row between"><b>'+esc(t('rev.title'))+'</b><span class="stars">'+[1,2,3,4,5].map(i=>'<span class="'+(i<=Math.round(avg)?'on':'')+'">★</span>').join('')+'</span></div>';
+    revs.slice(0,5).forEach(r=>{ h+='<div class="kv"><span style="text-align:start">'+esc(r.t||'★'.repeat(r.r))+'</span><b style="font-weight:600;color:var(--muted)">'+esc(fmtDate(new Date(r.ts).toISOString()))+'</b></div>'; });
+    h+='</div>';
+  }
+  h+='<div class="note">'+esc(t('rev.note'))+'</div>';
+  body.innerHTML=h;
+  $('#navBtn').onclick=()=>{ pushVisited(s); window.open(navUrl(s),'_blank'); toast(t('msg.navigating')); };
+  $('#favBtn').onclick=()=>{ toggleFav(s); renderDetail(); };
+  $('#shareBtn').onclick=async()=>{
+    const url=stationUrl(s);
+    if(navigator.share){ try{ await navigator.share({title:s.name||'ChargeFinder',url:url}); }catch(e){} }
+    else { try{ await navigator.clipboard.writeText(url); toast(t('msg.copied')); }catch(e){ toast(url); } }
+  };
+  $('#revBtn').onclick=()=>openReview(s);
+  $('#repBtn').onclick=()=>openReport(s);
+  if(!s.street){
+    reverseGeocode(s.lat,s.lon).then(a=>{ const el=$('#addrVal'); if(el&&a) el.textContent=a; });
+  }
+  if(s.roadKm==null&&S.origin){
+    roadDistances(S.origin,[s]).then(r=>{
+      if(r&&r.dist&&r.dist[1]!=null){ s.roadKm=r.dist[1]/1000; s.roadMin=r.dur?r.dur[1]/60:null; if(S.view==='detail'&&S.selected===s.id) renderDetail(); }
+    });
+  }
+}
+function selectStation(id,scroll){
+  S.selected=id; S.view='detail';
+  const s=S.stations.find(x=>x.id===id);
+  if(s&&map){ suppressMove=true; map.setView([s.lat,s.lon],Math.max(map.getZoom(),15),{animate:true}); setTimeout(()=>{suppressMove=false},900); }
+  renderAll();
+  if(scroll){ /* keep the map visible; the user can drag the sheet up */ }
+}
+/* ---------- 9. modals ---------- */
+function closeModal(){ const m=$('#modalBg'); if(m) m.remove(); }
+function openModal(html,onMount){
+  closeModal();
+  const bg=document.createElement('div'); bg.className='modal-bg'; bg.id='modalBg';
+  bg.innerHTML='<div class="modal">'+html+'</div>';
+  bg.onclick=e=>{ if(e.target===bg) closeModal(); };
+  document.body.appendChild(bg);
+  if(onMount) onMount(bg);
+  return bg;
+}
+function openReview(s){
+  const revs=reviewsOf(s.id);
+  let h='<h3>'+esc(t('rev.title'))+'</h3><p>'+esc(s.name||s.id)+'</p>';
+  h+='<label class="f">'+esc(t('rev.rating'))+'</label><div id="rateRow" class="stars" style="font-size:26px">'+[1,2,3,4,5].map(i=>'<span data-r="'+i+'" style="cursor:pointer">★</span>').join('')+'</div>';
+  h+='<label class="f">'+esc(t('rev.add'))+'</label><textarea id="revText" placeholder="..."></textarea>';
+  h+='<div class="note">'+esc(t('rev.note'))+'</div>';
+  h+='<div class="actions"><button class="btn" id="c">'+esc(t('btn.close'))+'</button><button class="btn primary" id="ok">'+esc(t('btn.save'))+'</button></div>';
+  let rating=5;
+  openModal(h,bg=>{
+    const stars=$$('#rateRow span',bg);
+    const paint=()=>stars.forEach(el=>el.classList.toggle('on',parseInt(el.dataset.r,10)<=rating));
+    paint();
+    stars.forEach(el=>el.onclick=()=>{ rating=parseInt(el.dataset.r,10); paint(); });
+    $('#c',bg).onclick=closeModal;
+    $('#ok',bg).onclick=()=>{
+      const all=store.get('reviews',{});
+      all[s.id]=all[s.id]||[];
+      all[s.id].unshift({r:rating,t:$('#revText',bg).value.trim(),ts:Date.now()});
+      store.set('reviews',all); closeModal(); toast(t('msg.saved')); if(S.view==='detail') renderDetail();
+    };
+  });
+}
+function openReport(s){
+  let h='<h3>'+esc(t('rep.title'))+'</h3><p>'+esc(s.name||s.id)+'</p>';
+  h+='<label class="f">'+esc(t('rep.type'))+'</label><select id="repType">'+
+    ['closed','wrong','connector','price','other'].map(k=>'<option value="'+k+'">'+esc(t('rep.'+k))+'</option>').join('')+'</select>';
+  h+='<label class="f">'+esc(t('rep.detail'))+'</label><textarea id="repNote"></textarea>';
+  h+='<div class="note">'+esc(t('rep.note'))+'</div>';
+  h+='<div class="actions"><a class="btn" href="https://www.openstreetmap.org/'+esc(s.id)+'" target="_blank" rel="noopener">'+esc(t('d.osm'))+'</a><button class="btn primary" id="ok">'+esc(t('btn.save'))+'</button></div>';
+  openModal(h,bg=>{
+    $('#ok',bg).onclick=()=>{
+      const all=store.get('reports',{});
+      all[s.id]=all[s.id]||[];
+      all[s.id].unshift({type:$('#repType',bg).value,note:$('#repNote',bg).value.trim(),ts:Date.now()});
+      store.set('reports',all); closeModal(); toast(t('msg.saved'));
+    };
+  });
+}
+
+/* ---------- 10. other views ---------- */
+function applyStaticText(){
+  $('#tagline').textContent=t('tagline');
+  $('#q').placeholder=t('search.ph');
+  const g=$('#geoBtn'); if(g) g.innerHTML='📍<span class="lbl">'+esc(t('btn.nearest'))+'</span>';
+  $('#langBtn').textContent=S.lang==='ar'?'ع':(S.lang==='fr'?'FR':(S.lang==='es'?'ES':'EN'));
+}
+function renderFavs(){
+  const favs=store.get('favs',[]);
+  $('#sheetTitle').textContent=t('sheet.favs'); $('#sheetCount').textContent=favs.length||'';
+  let h='';
+  if(!favs.length) h='<div class="empty"><span class="big">☆</span>'+esc(t('msg.noneHint'))+'</div>';
+  else h=favs.map(s=>{
+    const d=S.origin?haversine(S.origin,{lat:s.lat,lon:s.lon}):null;
+    return '<div class="card tap" data-id="'+esc(s.id)+'"><div class="row between"><div class="stack"><span class="name">'+esc(s.name||t('sheet.detail'))+'</span><span class="meta">'+esc(s.operator||'')+'</span></div><span class="dist">'+(d!=null?fmtKm(d):'')+'</span></div><div class="tags">'+powerTag(s)+connTag(s)+'</div></div>';
+  }).join('');
+  $('#sheetBody').innerHTML=h;
+  $$('#sheetBody .card').forEach(el=>el.onclick=()=>{
+    const id=el.dataset.id;
+    if(!S.stations.find(x=>x.id===id)){
+      const f=store.get('favs',[]).find(x=>x.id===id);
+      if(f) S.stations.push({...f,tags:{},street:null,city:null,phone:null,website:null,charge:null,access:null,ports:null,capacity:null,updated:null,local:false,status:'unknown',hasDC:(f.sockets||[]).some(x=>x.dc),hasAC:(f.sockets||[]).some(x=>!x.dc)});
+    }
+    selectStation(id,true);
+  });
+}
+function renderVisited(){
+  const v=store.get('visited',[]);
+  $('#sheetTitle').textContent=t('sheet.history'); $('#sheetCount').textContent=v.length||'';
+  $('#sheetBody').innerHTML = v.length? v.map(s=>'<div class="card tap" data-id="'+esc(s.id)+'"><div class="row between"><div class="stack"><span class="name">'+esc(s.name||s.id)+'</span><span class="meta">'+esc(fmtDateTime(new Date(s.ts).toISOString()))+'</span></div></div></div>').join('')
+    : '<div class="empty"><span class="big">🕘</span>'+esc(t('msg.noneHint'))+'</div>';
+  $$('#sheetBody .card').forEach(el=>el.onclick=()=>{
+    const id=el.dataset.id; const vv=store.get('visited',[]).find(x=>x.id===id);
+    if(vv){ map.setView([vv.lat,vv.lon],15); if(S.stations.find(x=>x.id===id)) selectStation(id,true); else loadArea(radiusBBox(vv,5)).then(()=>selectStation(id,true)); }
+  });
+}
+function renderSettings(){
+  $('#sheetTitle').textContent=t('sheet.settings'); $('#sheetCount').textContent='';
+  let h='<div class="card">';
+  h+='<div class="section-title">'+esc(t('set.lang'))+'</div><div class="chiprow">';
+  [['ar','العربية'],['fr','Français'],['en','English'],['es','Español']].forEach(([c,n])=>{ h+='<button class="chip'+(S.lang===c?' on':'')+'" data-lang="'+c+'">'+n+'</button>'; });
+  h+='</div>';
+  h+='<div class="section-title">'+esc(t('set.theme'))+'</div><div class="chiprow">';
+  h+='<button class="chip'+(S.theme==='dark'?' on':'')+'" data-theme="dark">'+esc(t('set.dark'))+'</button>';
+  h+='<button class="chip'+(S.theme==='light'?' on':'')+'" data-theme="light">'+esc(t('set.light'))+'</button></div>';
+  h+='<div class="section-title">'+esc(t('set.country'))+'</div>';
+  h+='<select id="countrySel">'+COUNTRIES.map(c=>'<option value="'+c[0]+'"'+(S.country===c[0]?' selected':'')+'>'+esc(countryName(c[0]))+'</option>').join('')+'</select>';
+  h+='<div class="section-title">'+esc(t('set.radius'))+'</div><div class="chiprow">';
+  [1,5,10,25,50,100].forEach(r=>{ h+='<button class="chip'+(S.radius===r?' on':'')+'" data-r="'+r+'">'+r+' km</button>'; });
+  h+='</div>';
+  h+='<div class="actions" style="margin-top:16px"><button class="btn" id="clearBtn">🗑 '+esc(t('set.cache'))+'</button></div>';
+  h+='</div>';
+  h+='<div class="note">'+esc(t('about.licence'))+'</div>';
+  $('#sheetBody').innerHTML=h;
+  $$('#sheetBody [data-lang]').forEach(el=>el.onclick=()=>{ S.lang=el.dataset.lang; store.set('lang',S.lang); renderAll(); });
+  $$('#sheetBody [data-theme]').forEach(el=>el.onclick=()=>{ S.theme=el.dataset.theme; store.set('theme',S.theme); document.documentElement.dataset.theme=S.theme; setTiles(); renderAll(); });
+  $$('#sheetBody [data-r]').forEach(el=>el.onclick=()=>{ S.radius=parseInt(el.dataset.r,10); store.set('radius',S.radius); if(S.mode==='nearest'&&S.origin) loadArea(radiusBBox(S.origin,S.radius)); renderAll(); });
+  const cs=$('#countrySel'); if(cs) cs.onchange=()=>{ S.country=cs.value; store.set('country',S.country); const c=countryMeta(S.country); suppressMove=true; map.setView([c[1],c[2]],c[3]); setTimeout(()=>suppressMove=false,900); S.mode='area'; loadArea(map.getBounds()); S.view='list'; renderAll(); };
+  $('#clearBtn').onclick=()=>{ ['cache','last','addr'].forEach(k=>store.del(k)); S.addressCache={}; toast(t('msg.deleted')); };
+}
+function renderAdmin(){
+  $('#sheetTitle').textContent=t('adm.title'); $('#sheetCount').textContent='';
+  const arr=S.stations;
+  const noConn=arr.filter(s=>!s.sockets.length).length;
+  const noPow=arr.filter(s=>!s.maxKw).length;
+  const noOp=arr.filter(s=>!s.operator).length;
+  const cutoff=Date.now()-2*365*24*3600*1000;
+  const stale=arr.filter(s=>!s.updated||new Date(s.updated).getTime()<cutoff).length;
+  const loc=store.get('local',[]);
+  let h='<div class="note warn">'+esc(t('adm.note'))+'</div>';
+  h+='<div class="card"><div class="section-title">'+esc(t('adm.quality'))+'</div>';
+  h+='<div class="kv"><b>'+esc(t('adm.total'))+'</b><span>'+arr.length+'</span></div>';
+  h+='<div class="kv"><b>'+esc(t('adm.noConn'))+'</b><span>'+noConn+' ('+(arr.length?Math.round(noConn/arr.length*100):0)+'%)</span></div>';
+  h+='<div class="kv"><b>'+esc(t('adm.noPow'))+'</b><span>'+noPow+' ('+(arr.length?Math.round(noPow/arr.length*100):0)+'%)</span></div>';
+  h+='<div class="kv"><b>'+esc(t('adm.noOp'))+'</b><span>'+noOp+'</span></div>';
+  h+='<div class="kv"><b>'+esc(t('adm.stale'))+'</b><span>'+stale+'</span></div>';
+  h+='</div>';
+  h+='<div class="card"><div class="section-title">'+esc(t('adm.add'))+'</div>';
+  h+='<label class="f">'+esc(t('adm.name'))+'</label><input type="text" id="an" />';
+  h+='<div class="row" style="gap:8px"><div style="flex:1"><label class="f">'+esc(t('adm.lat'))+'</label><input type="text" id="alat" inputmode="decimal" /></div>';
+  h+='<div style="flex:1"><label class="f">'+esc(t('adm.lon'))+'</label><input type="text" id="alon" inputmode="decimal" /></div></div>';
+  h+='<div class="row" style="gap:8px"><div style="flex:1"><label class="f">'+esc(t('adm.kw'))+'</label><input type="text" id="akw" inputmode="decimal" /></div>';
+  h+='<div style="flex:1"><label class="f">'+esc(t('adm.conn'))+'</label><input type="text" id="acn" placeholder="type2, ccs" /></div></div>';
+  h+='<div class="actions"><button class="btn primary" id="addBtn">+ '+esc(t('adm.add'))+'</button></div></div>';
+  h+='<div class="card"><div class="section-title">'+esc(t('adm.mine'))+'</div>';
+  h+= loc.length? loc.map(s=>'<div class="kv"><b>'+esc(s.name)+'</b><span>'+s.lat.toFixed(4)+', '+s.lon.toFixed(4)+' <button class="btn sm" data-del="'+esc(s.id)+'">✕</button></span></div>').join('') : '<div class="meta">'+esc(t('adm.none'))+'</div>';
+  h+='<div class="actions"><button class="btn" id="expBtn">'+esc(t('adm.export'))+'</button></div></div>';
+  $('#sheetBody').innerHTML=h;
+  const fillPos=()=>{ if(S.origin){ $('#alat').value=S.origin.lat.toFixed(6); $('#alon').value=S.origin.lon.toFixed(6); } else if(map){ const c=map.getCenter(); $('#alat').value=c.lat.toFixed(6); $('#alon').value=c.lng.toFixed(6); } };
+  fillPos();
+  $('#addBtn').onclick=()=>{
+    const name=$('#an').value.trim(), lat=parseFloat($('#alat').value), lon=parseFloat($('#alon').value);
+    if(!name||isNaN(lat)||isNaN(lon)){ toast(t('msg.error')); return; }
+    const kw=parseFloat($('#akw').value)||null;
+    const conns=$('#acn').value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+    const sockets=conns.map(c=>{ const def=Object.values(SOCKETS).find(x=>x.id===c||x.label.toLowerCase()===c); return def?{id:def.id,label:def.label,dc:def.dc,count:1,kw:kw}:null; }).filter(Boolean);
+    const loc2=store.get('local',[]);
+    loc2.push({id:'local/'+Date.now(),name:name,lat:lat,lon:lon,maxKw:kw,sockets:sockets,operator:null,fee:null,hours:null,ports:null,updated:new Date().toISOString()});
+    store.set('local',loc2); toast(t('msg.added')); S.stations.push(...localStations().filter(s=>!S.stations.find(x=>x.id===s.id))); renderAll();
+  };
+  $$('#sheetBody [data-del]').forEach(el=>el.onclick=()=>{
+    store.set('local',store.get('local',[]).filter(x=>x.id!==el.dataset.del));
+    S.stations=S.stations.filter(x=>x.id!==el.dataset.del); renderAdmin();
+  });
+  $('#expBtn').onclick=()=>{
+    const data={exported:new Date().toISOString(),local:store.get('local',[]),favs:store.get('favs',[]),reviews:store.get('reviews',{}),reports:store.get('reports',{})};
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='chargefinder-data.json'; a.click();
+  };
+}
+function openAbout(){
+  let h='<h3>'+esc(t('about.title'))+'</h3><p>'+esc(t('about.body'))+'</p>';
+  h+='<div class="section-title">'+esc(t('about.cover'))+'</div><p>'+esc(t('about.coverNote'))+'</p>';
+  h+='<div class="section-title">'+esc(t('about.missing'))+'</div><p>'+esc(t('about.m1'))+'</p><p>'+esc(t('about.m2'))+'</p><p>'+esc(t('about.m3'))+'</p><p>'+esc(t('about.m4'))+'</p><p>'+esc(t('about.m5'))+'</p>';
+  h+='<div class="note">'+esc(t('about.licence'))+'</div>';
+  h+='<div class="actions"><button class="btn primary" id="c">'+esc(t('btn.close'))+'</button></div>';
+  openModal(h,bg=>{ $('#c',bg).onclick=closeModal; });
+}
+function openMenu(){
+  let h='<h3>ChargeFinder</h3><p>'+esc(t('tagline'))+'</p><div style="margin-top:12px">';
+  const item=(k,icon,act)=>'<button class="btn" style="width:100%;justify-content:flex-start;margin-bottom:8px" data-m="'+act+'">'+icon+' '+esc(t(k))+'</button>';
+  h+=item('sheet.favs','★','favs')+item('sheet.history','🕘','visited')+item('sheet.settings','⚙','settings')+item('sheet.admin','🛠','admin')+item('sheet.about','ℹ','about');
+  h+='</div>';
+  openModal(h,bg=>{
+    $$('[data-m]',bg).forEach(b=>b.onclick=()=>{ closeModal(); S.view=b.dataset.m; if(S.view==='about'){ openAbout(); S.view='list'; } renderAll(); });
+  });
+}
+
+/* ---------- 11. actions ---------- */
+let sugTimer=null, sugSeq=0;
+function bindSearch(){
+  const q=$('#q'), sug=$('#suggest');
+  q.addEventListener('input',()=>{
+    clearTimeout(sugTimer);
+    const v=q.value.trim();
+    if(v.length<3){ sug.classList.add('hidden'); return; }
+    sugTimer=setTimeout(async()=>{
+      const seq=++sugSeq;
+      sug.innerHTML='<div>'+esc(t('msg.searching'))+'</div>'; sug.classList.remove('hidden');
+      const local=S.stations.filter(s=>(s.name||'').toLowerCase().includes(v.toLowerCase())).slice(0,4)
+        .map(s=>({name:s.name,detail:t('sheet.detail')+' · OSM',lat:s.lat,lon:s.lon,station:s.id}));
+      const places=await searchPlaces(v);
+      if(seq!==sugSeq) return;
+      const all=local.concat(places).slice(0,8);
+      if(!all.length){ sug.innerHTML='<div>'+esc(t('msg.none'))+'</div>'; return; }
+      sug.innerHTML=all.map((p,i)=>'<div data-i="'+i+'"><b>'+esc(p.name||'')+'</b><span class="sub">'+esc(p.detail||'')+'</span></div>').join('');
+      $$('#suggest div[data-i]').forEach(el=>el.onclick=()=>{
+        const p=all[parseInt(el.dataset.i,10)]; sug.classList.add('hidden'); q.blur();
+        if(p.station){ selectStation(p.station,true); return; }
+        S.mode='area'; suppressMove=true; map.setView([p.lat,p.lon],13); setTimeout(()=>suppressMove=false,900);
+        S.origin={lat:p.lat,lon:p.lon}; placeUser();
+        loadArea(map.getBounds());
+      });
+    },380);
+  });
+  q.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const first=$('#suggest div[data-i]'); if(first) first.click(); } });
+  document.addEventListener('click',e=>{ if(!e.target.closest('.searchwrap')) sug.classList.add('hidden'); });
+}
+async function enrichRoad(){
+  const top=filtered().slice(0,10).filter(s=>!s.local);
+  if(!S.origin||!top.length) return;
+  const r=await roadDistances(S.origin,top);
+  if(!r||!r.dist) return;
+  top.forEach((s,i)=>{ const d=r.dist[i+1], du=r.dur?r.dur[i+1]:null; if(d!=null){ s.roadKm=d/1000; s.roadMin=du?du/60:null; } });
+}
+function locateNearest(){
+  if(!navigator.geolocation){ toast(t('msg.nogeo')); return; }
+  S.view='list'; S.loading=true; renderList('msg.locating');
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    S.origin={lat:pos.coords.latitude,lon:pos.coords.longitude};
+    S.mode='nearest'; S.loading=false;
+    suppressMove=true; map.setView([S.origin.lat,S.origin.lon],13); placeUser();
+    setTimeout(()=>suppressMove=false,900);
+    await loadArea(radiusBBox(S.origin,S.radius||25));
+    await enrichRoad(); renderAll();
+    const arr=filtered();
+    if(arr.length&&arr[0].air!=null&&arr[0].air>(S.radius||25)) toast(t('msg.none'));
+  },err=>{
+    S.loading=false; renderAll();
+    toast(t('msg.denied'));
+    openMenu();
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+}
+
+/* ---------- 12. init ---------- */
+function renderError(){
+  $('#sheetBody').innerHTML='<div class="empty"><span class="big">📡</span><b>'+esc(t('msg.error'))+'</b><br><button class="btn" id="retryBtn" style="margin-top:12px">'+esc(t('btn.retry'))+'</button></div>';
+  const b=$('#retryBtn'); if(b) b.onclick=()=>{ if(S.mode==='nearest'&&S.origin) loadArea(radiusBBox(S.origin,S.radius)); else loadArea(map.getBounds()); };
+}
+function renderAll(msgKey){
+  document.documentElement.lang=S.lang;
+  document.documentElement.dir=(I18N[S.lang]||I18N.en).dir;
+  applyStaticText();
+  if(S.view!=='detail') renderMarkers();
+  if(S.view==='detail') renderDetail();
+  else if(S.view==='favs') renderFavs();
+  else if(S.view==='visited') renderVisited();
+  else if(S.view==='settings') renderSettings();
+  else if(S.view==='admin') renderAdmin();
+  else renderList(msgKey);
+  $('#backBtn').style.display=(S.view==='list')?'none':'inline-flex';
+  if(S.stations.length) saveLast();
+}
+function init(){
+  document.documentElement.dataset.theme=S.theme;
+  const p=new URLSearchParams(location.search);
+  if(p.get('lang')&&I18N[p.get('lang')]) S.lang=p.get('lang');
+  if(p.get('country')) S.country=p.get('country');
+  applyStaticText();
+  map=L.map('map',{zoomControl:false,worldCopyJump:true}).setView([31.8,-7.1],6);
+  L.control.zoom({position:'bottomright'}).addTo(map);
+  setTiles();
+  cluster=L.markerClusterGroup({maxClusterRadius:48,disableClusteringAtZoom:15,showCoverageOnHover:false,spiderfyOnMaxZoom:true});
+  map.addLayer(cluster);
+  map.on('moveend',onMapMove);
+  bindSearch();
+  $('#geoBtn').onclick=locateNearest;
+  $('#langBtn').onclick=()=>{ const order=['ar','fr','en','es']; S.lang=order[(order.indexOf(S.lang)+1)%order.length]; store.set('lang',S.lang); renderAll(); };
+  $('#themeBtn').onclick=()=>{ S.theme=S.theme==='dark'?'light':'dark'; store.set('theme',S.theme); document.documentElement.dataset.theme=S.theme; setTiles(); renderAll(); };
+  $('#menuBtn').onclick=openMenu;
+  $('#backBtn').onclick=()=>{ S.view='list'; S.selected=null; renderAll(); };
+  $('#handle').onclick=()=>{ const s=$('#sheet'); s.classList.toggle('open'); };
+  const lat=parseFloat(p.get('lat')), lon=parseFloat(p.get('lon')), z=parseInt(p.get('z'),10);
+  const wantStation=p.get('s');
+  if(!isNaN(lat)&&!isNaN(lon)){
+    S.origin={lat:lat,lon:lon}; S.mode='area';
+    map.setView([lat,lon],z||13); placeUser();
+    loadArea(map.getBounds()).then(()=>{ if(wantStation&&S.stations.find(s=>s.id===wantStation)) selectStation(wantStation,true); });
+  }else if(S.country==='MA'){
+    map.setView([33.5731,-7.5898],11);
+    loadArea(map.getBounds());
+  }else{
+    const c=countryMeta(S.country);
+    map.setView([c[1],c[2]],c[3]);
+    loadArea(map.getBounds());
+  }
+  if(!store.get('seen',false)){
+    store.set('seen',true);
+    setTimeout(()=>{
+      openModal('<h3>'+esc(t('btn.nearest'))+'</h3><p>'+esc(t('perm.body'))+'</p>'+
+        '<div class="actions"><button class="btn" id="skip">'+esc(t('set.country'))+'</button><button class="btn primary" id="allow">📍 '+esc(t('btn.here'))+'</button></div>',
+        bg=>{ $('#allow',bg).onclick=()=>{ closeModal(); locateNearest(); };
+               $('#skip',bg).onclick=()=>{ closeModal(); S.view='settings'; renderAll(); }; });
+    },700);
+  }
+  window.addEventListener('online',()=>{ if(S.mode==='nearest'&&S.origin) loadArea(radiusBBox(S.origin,S.radius)); });
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
