@@ -845,7 +845,7 @@ function cardHtml(s,rank){
     (rank&&rank<=3?'<span class="badge-rank">#'+rank+'</span>':'')+
     '<div class="row between">'+
       '<div class="stack"><span class="name">'+esc(s.name||t('sheet.detail'))+'</span>'+
-      '<span class="meta">'+esc(s.operator||s.city||s.street||('OSM '+s.id))+(s.updated?' · OSM '+esc(fmtDate(s.updated)):' · OSM')+'</span></div>'+
+      '<span class="meta">'+esc(s.operator||s.city||s.street||('OSM '+s.id))+' · <bdi>OSM '+esc(fmtDate(s.updated)||'')+'</bdi></span></div>'+
       '<span class="dist">'+(d!=null?'<bdi>'+fmtKm(d)+'</bdi><small>'+esc(s.roadKm!=null?t('short.road'):t('short.air'))+'</small>':'')+'</span>'+
     '</div>'+
     '<div class="tags">'+powerTag(s)+connTag(s)+feeTag(s)+
@@ -1328,7 +1328,7 @@ function init(){
     map.setView([lat,lon],z||13); placeUser();
     loadArea(map.getBounds()).then(()=>{ if(wantStation&&S.stations.find(s=>s.id===wantStation)) selectStation(wantStation,true); });
   }else if(S.country==='MA'){
-    map.setView([33.5731,-7.5898],11);
+    map.setView([33.5731,-7.5898],12);
     loadArea(map.getBounds());
   }else{
     const c=countryMeta(S.country);
