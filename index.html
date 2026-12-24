@@ -845,7 +845,7 @@ function cardHtml(s,rank){
     (rank&&rank<=3?'<span class="badge-rank">#'+rank+'</span>':'')+
     '<div class="row between">'+
       '<div class="stack"><span class="name">'+esc(s.name||t('sheet.detail'))+'</span>'+
-      '<span class="meta">'+esc(s.operator||s.city||s.street||('OSM '+s.id))+' · <bdi>OSM '+esc(fmtDate(s.updated)||'')+'</bdi></span></div>'+
+      '<span class="meta">'+esc(s.operator||s.city||s.street||('OSM '+s.id))+' · <bdi>OSM '+esc((s.updated||'').slice(0,10))+'</bdi></span></div>'+
       '<span class="dist">'+(d!=null?'<bdi>'+fmtKm(d)+'</bdi><small>'+esc(s.roadKm!=null?t('short.road'):t('short.air'))+'</small>':'')+'</span>'+
     '</div>'+
     '<div class="tags">'+powerTag(s)+connTag(s)+feeTag(s)+
