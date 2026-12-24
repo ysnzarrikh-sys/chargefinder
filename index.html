@@ -136,7 +136,8 @@ html[data-theme="light"] .leaflet-control-attribution{background:rgba(255,255,25
 .stack{display:flex;flex-direction:column;gap:2px;min-width:0}
 .name{font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dist{font-weight:800;font-size:14px;color:var(--green);white-space:nowrap;flex:0 0 auto}
+.dist{font-weight:800;font-size:14px;color:var(--green);white-space:nowrap;flex:0 0 auto;text-align:center}
+.dist small{display:block;font-size:9.5px;font-weight:700;color:var(--muted);margin-top:-2px}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 .tag{
   font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;
@@ -266,14 +267,14 @@ const I18N = {
     'f.note':'Availability cannot be filtered: no live status source is connected (see About).',
     'status.unknown':'Charging status unknown','status.available':'Available','status.busy':'Occupied','status.out':'Out of service',
     'd.address':'Address','d.distance':'Distance (straight line)','d.road':'Road distance','d.eta':'Drive time',
-    'd.status':'Status','d.ports':'Charge points','d.connectors':'Connectors','d.power':'Max power','d.price':'Price',
+    'd.status':'Status','d.reported':'Reported operational status','d.live':'Live bay availability','d.nolive':'Not connected','d.source':'Data source','short.road':'by road','short.air':'straight','d.ports':'Charge points','d.connectors':'Connectors','d.power':'Max power','d.price':'Price',
     'd.hours':'Opening hours','d.operator':'Operator','d.phone':'Phone','d.website':'Website','d.updated':'Last OSM update',
     'd.capacity':'Capacity','d.osm':'View on OpenStreetMap','d.id':'OSM object','d.access':'Access',
     'msg.locating':'Finding your position...',
     'perm.body':'To find the station nearest to you, the app needs your position. It is read on your phone and is not sent anywhere.','msg.denied':'Location permission was refused. Pick a country or search a city, or allow location in the browser settings.',
     'msg.nogeo':'This device gave no position. Pick a country or search a city.','msg.loading':'Loading real stations from OpenStreetMap...',
-    'msg.none':'No charging station is mapped in this area','msg.noneHint':'That is a gap in OpenStreetMap, not proof that none exists. Zoom out, raise the radius, or add the station to OSM.',
-    'msg.error':'The OpenStreetMap server did not answer. Try again in a moment.',
+    'msg.none':'No verified result in this area','msg.noneHint':'The map holds no charger record here. That is a gap in OpenStreetMap, not proof that no charger exists. Zoom out, raise the radius, or add the station to OSM.',
+    'msg.error':'The OpenStreetMap server did not answer, so there is no verified result right now. That is not evidence that no charger exists. Try again in a moment.',
     'msg.offline':'You are offline. Showing the last result saved on this device.',
     'msg.cached':'Saved on this device','msg.zoomIn':'Zoom in to load stations for this area','msg.searching':'Searching...',
     'msg.found':'stations found','msg.navigating':'Opening your maps app','msg.copied':'Link copied','msg.saved':'Saved on this device',
@@ -317,14 +318,14 @@ const I18N = {
     'f.note':'Le filtre disponibilité est impossible: aucune source de statut en direct n\'est connectée (voir À propos).',
     'status.unknown':'Statut de charge inconnu','status.available':'Disponible','status.busy':'Occupée','status.out':'Hors service',
     'd.address':'Adresse','d.distance':'Distance à vol d\'oiseau','d.road':'Distance par la route','d.eta':'Temps de trajet',
-    'd.status':'Statut','d.ports':'Points de charge','d.connectors':'Connecteurs','d.power':'Puissance max','d.price':'Prix',
+    'd.status':'Statut','d.reported':'Statut déclaré','d.live':'Disponibilité en direct','d.nolive':'Non connectée','d.source':'Source des données','short.road':'par route','short.air':'vol d\'oiseau','d.ports':'Points de charge','d.connectors':'Connecteurs','d.power':'Puissance max','d.price':'Prix',
     'd.hours':'Horaires','d.operator':'Opérateur','d.phone':'Téléphone','d.website':'Site web','d.updated':'Dernière mise à jour OSM',
     'd.capacity':'Capacité','d.osm':'Voir sur OpenStreetMap','d.id':'Objet OSM','d.access':'Accès',
     'msg.locating':'Recherche de votre position...',
     'perm.body':'Pour trouver la borne la plus proche, l\'app a besoin de votre position. Elle est lue sur votre téléphone et n\'est envoyée nulle part.','msg.denied':'Permission de localisation refusée. Choisissez un pays ou cherchez une ville, ou autorisez la localisation dans le navigateur.',
     'msg.nogeo':'Aucune position reçue. Choisissez un pays ou cherchez une ville.','msg.loading':'Chargement des bornes réelles depuis OpenStreetMap...',
-    'msg.none':'Aucune borne cartographiée dans cette zone','msg.noneHint':'C\'est un manque dans OpenStreetMap, pas une preuve qu\'il n\'y en a pas. Dézoomez, augmentez le rayon, ou ajoutez la borne sur OSM.',
-    'msg.error':'Le serveur OpenStreetMap n\'a pas répondu. Réessayez dans un instant.',
+    'msg.none':'Aucun résultat vérifié dans cette zone','msg.noneHint':'La carte ne contient aucune borne ici. C\'est un manque dans OpenStreetMap, pas une preuve qu\'il n\'y en a pas. Dézoomez, augmentez le rayon, ou ajoutez la borne sur OSM.',
+    'msg.error':'Le serveur OpenStreetMap n\'a pas répondu: aucun résultat vérifié pour l\'instant. Ce n\'est pas une preuve qu\'il n\'y a pas de borne. Réessayez dans un instant.',
     'msg.offline':'Vous êtes hors ligne. Affichage du dernier résultat enregistré sur cet appareil.',
     'msg.cached':'Enregistré sur cet appareil','msg.zoomIn':'Zoomez pour charger les bornes de cette zone','msg.searching':'Recherche...',
     'msg.found':'bornes trouvées','msg.navigating':'Ouverture de votre app de cartes','msg.copied':'Lien copié','msg.saved':'Enregistré sur cet appareil',
@@ -368,14 +369,14 @@ const I18N = {
     'f.note':'فلتر «متاحة دابا» ما يمكنش: ما كاينش مصدر حالة مباشر مربوط (شوف «على البيانات»).',
     'status.unknown':'حالة الشحن غير معروفة','status.available':'متاحة','status.busy':'مشغولة','status.out':'خارج الخدمة',
     'd.address':'العنوان','d.distance':'المسافة الهوائية','d.road':'المسافة بالطريق','d.eta':'مدة الطريق',
-    'd.status':'الحالة','d.ports':'عدد المنافذ','d.connectors':'أنواع الموصلات','d.power':'أقصى قدرة','d.price':'الثمن',
+    'd.status':'الحالة','d.reported':'الحالة المبلغ عنها','d.live':'التوفر المباشر للمنافذ','d.nolive':'ماشي مربوطة','d.source':'مصدر البيانات','short.road':'بالطريق','short.air':'هوائي','d.ports':'عدد المنافذ','d.connectors':'أنواع الموصلات','d.power':'أقصى قدرة','d.price':'الثمن',
     'd.hours':'ساعات العمل','d.operator':'الشركة المشغلة','d.phone':'التيليفون','d.website':'الموقع','d.updated':'آخر تحديث فـOSM',
     'd.capacity':'السعة','d.osm':'شوفها فـOpenStreetMap','d.id':'كائن OSM','d.access':'الوصول',
     'msg.locating':'كنقلب على موقعك...',
     'perm.body':'باش نلقاو أقرب محطة ليك، التطبيق كيحتاج موقعك. كيتقرا فالتيليفون ديالك و ما كيتصيفطش فين ما كان.','msg.denied':'ما عطيتيش إذن الموقع. اختار بلاد ولا قلب على مدينة، ولا سمح بالموقع فإعدادات المتصفح.',
     'msg.nogeo':'الجهاز ما عطاناش الموقع. اختار بلاد ولا قلب على مدينة.','msg.loading':'كنجيب المحطات الحقيقية من OpenStreetMap...',
-    'msg.none':'ما كاينة حتى محطة مرسومة فهاد المنطقة','msg.noneHint':'هادشي نقص فـOpenStreetMap، ماشي دليل بلي ما كايناش. صغّر الخريطة، كبّر المسافة، ولا زيد المحطة فـOSM.',
-    'msg.error':'سيرفر OpenStreetMap ما جاوبش. عاود من بعد شوية.',
+    'msg.none':'ما عندناش نتيجة مؤكدة فهاد المنطقة','msg.noneHint':'الخريطة ما فيها حتى تسجيل لمحطة هنا. هادي ثغرة فـOpenStreetMap، ماشي دليل بلي ما كاينة حتى محطة. صغّر الخريطة، كبّر المسافة، ولا زيد المحطة فـOSM.',
+    'msg.error':'سيرفر OpenStreetMap ما جاوبش، داكشي علاش ما عندناش نتيجة مؤكدة دابا. هادشي ماشي دليل بلي ما كاينة حتى محطة. عاود من بعد شوية.',
     'msg.offline':'ما كاينش الإنترنت. كنوري ليك آخر نتيجة مسجلة فهاد الجهاز.',
     'msg.cached':'مسجلة فهاد الجهاز','msg.zoomIn':'كبّر الخريطة باش تجيب محطات هاد المنطقة','msg.searching':'كنقلب...',
     'msg.found':'محطة','msg.navigating':'كنفتح تطبيق الخرائط','msg.copied':'تنسخ الرابط','msg.saved':'تسجل فهاد الجهاز',
@@ -419,14 +420,14 @@ const I18N = {
     'f.note':'El filtro de disponibilidad no es posible: no hay ninguna fuente de estado en vivo conectada (ver Sobre los datos).',
     'status.unknown':'Estado de carga desconocido','status.available':'Disponible','status.busy':'Ocupado','status.out':'Fuera de servicio',
     'd.address':'Dirección','d.distance':'Distancia en línea recta','d.road':'Distancia por carretera','d.eta':'Tiempo de viaje',
-    'd.status':'Estado','d.ports':'Puntos de carga','d.connectors':'Conectores','d.power':'Potencia máxima','d.price':'Precio',
+    'd.status':'Estado','d.reported':'Estado declarado','d.live':'Disponibilidad en vivo','d.nolive':'No conectada','d.source':'Fuente de datos','short.road':'por carretera','short.air':'en línea recta','d.ports':'Puntos de carga','d.connectors':'Conectores','d.power':'Potencia máxima','d.price':'Precio',
     'd.hours':'Horario','d.operator':'Operador','d.phone':'Teléfono','d.website':'Web','d.updated':'Última actualización OSM',
     'd.capacity':'Capacidad','d.osm':'Ver en OpenStreetMap','d.id':'Objeto OSM','d.access':'Acceso',
     'msg.locating':'Buscando tu posición...',
     'perm.body':'Para encontrar el punto más cercano, la app necesita tu posición. Se lee en tu teléfono y no se envía a ningún sitio.','msg.denied':'Permiso de ubicación denegado. Elige un país o busca una ciudad, o permite la ubicación en el navegador.',
     'msg.nogeo':'El dispositivo no dio posición. Elige un país o busca una ciudad.','msg.loading':'Cargando puntos reales de OpenStreetMap...',
-    'msg.none':'No hay ningún punto de carga mapeado en esta zona','msg.noneHint':'Es un hueco en OpenStreetMap, no prueba de que no exista. Aleja el mapa, sube el radio o añade el punto a OSM.',
-    'msg.error':'El servidor de OpenStreetMap no respondió. Inténtalo otra vez.',
+    'msg.none':'Ningún resultado verificado en esta zona','msg.noneHint':'El mapa no tiene ningún registro aquí. Es un hueco en OpenStreetMap, no prueba de que no exista. Aleja el mapa, sube el radio o añade el punto a OSM.',
+    'msg.error':'El servidor de OpenStreetMap no respondió: ahora no hay un resultado verificado. Esto no prueba que no exista ningún punto. Inténtalo otra vez.',
     'msg.offline':'Estás sin conexión. Mostrando el último resultado guardado en este dispositivo.',
     'msg.cached':'Guardado en este dispositivo','msg.zoomIn':'Acerca el mapa para cargar los puntos de esta zona','msg.searching':'Buscando...',
     'msg.found':'puntos encontrados','msg.navigating':'Abriendo tu app de mapas','msg.copied':'Enlace copiado','msg.saved':'Guardado en este dispositivo',
@@ -844,8 +845,8 @@ function cardHtml(s,rank){
     (rank&&rank<=3?'<span class="badge-rank">#'+rank+'</span>':'')+
     '<div class="row between">'+
       '<div class="stack"><span class="name">'+esc(s.name||t('sheet.detail'))+'</span>'+
-      '<span class="meta">'+esc(s.operator||s.city||s.street||('OSM '+s.id))+'</span></div>'+
-      '<span class="dist">'+(d!=null?'<bdi>'+fmtKm(d)+'</bdi>':'')+'</span>'+
+      '<span class="meta">'+esc(s.operator||s.city||s.street||('OSM '+s.id))+(s.updated?' · OSM '+esc(fmtDate(s.updated)):' · OSM')+'</span></div>'+
+      '<span class="dist">'+(d!=null?'<bdi>'+fmtKm(d)+'</bdi><small>'+esc(s.roadKm!=null?t('short.road'):t('short.air'))+'</small>':'')+'</span>'+
     '</div>'+
     '<div class="tags">'+powerTag(s)+connTag(s)+feeTag(s)+
       (s.local?'<span class="tag w">'+esc(t('adm.mine'))+'</span>':'')+
@@ -976,7 +977,7 @@ function renderDetail(){
   if(!s){ S.view='list'; return renderList(); }
   $('#sheetTitle').textContent=t('sheet.detail');
   $('#sheetCount').textContent='';
-  const d=(s.roadKm!=null?s.roadKm:(s.air!=null?s.air:(S.origin?haversine(S.origin,{lat:s.lat,lon:s.lon}):null)));
+  const air=(s.air!=null?s.air:(S.origin?haversine(S.origin,{lat:s.lat,lon:s.lon}):null));
   const revs=reviewsOf(s.id);
   const avg=revs.length? (revs.reduce((a,r)=>a+r.r,0)/revs.length):0;
   let h='<div class="card" style="margin-top:2px">';
@@ -993,9 +994,11 @@ function renderDetail(){
      '<button class="btn sm" id="repBtn">⚑ '+esc(t('sheet.report'))+'</button>'+
      '</div></div>';
   h+='<div class="card">';
-  h+='<div class="kv"><b>'+esc(t('d.status'))+'</b><span style="color:var(--warn)">'+esc(t('status.unknown'))+'</span></div>';
+  h+='<div class="kv"><b>'+esc(t('d.reported'))+'</b><span style="color:var(--warn)">'+esc(t('status.unknown'))+'</span></div>';
+  h+='<div class="kv"><b>'+esc(t('d.live'))+'</b><span style="color:var(--warn)">'+esc(t('d.nolive'))+'</span></div>';
+  h+='<div class="kv"><b>'+esc(t('d.source'))+'</b><span>OpenStreetMap · ODbL</span></div>';
   h+='<div class="kv"><b>'+esc(t('d.address'))+'</b><span id="addrVal">'+esc(s.street||s.city||'...')+'</span></div>';
-  if(d!=null) h+='<div class="kv"><b>'+esc(t('d.distance'))+'</b><span><bdi>'+esc(fmtKm(d))+'</bdi></span></div>';
+  if(air!=null) h+='<div class="kv"><b>'+esc(t('d.distance'))+'</b><span><bdi>'+esc(fmtKm(air))+'</bdi></span></div>';
   if(s.roadKm!=null) h+='<div class="kv"><b>'+esc(t('d.road'))+'</b><span><bdi>'+esc(fmtKm(s.roadKm))+'</bdi></span></div>';
   if(s.roadMin!=null) h+='<div class="kv"><b>'+esc(t('d.eta'))+'</b><span><bdi>'+esc(fmtMin(s.roadMin*60))+'</bdi></span></div>';
   if(s.ports) h+='<div class="kv"><b>'+esc(t('d.ports'))+'</b><span>'+s.ports+'</span></div>';
