@@ -276,7 +276,14 @@ const I18N = {
     'msg.locating':'Finding your position...',
     'perm.body':'To find the station nearest to you, the app needs your position. It is read on your phone and is not sent anywhere.','msg.denied':'Location permission was refused. Pick a country or search a city, or allow location in the browser settings.',
     'msg.nogeo':'This device gave no position. Pick a country or search a city.','msg.loading':'Loading real stations from OpenStreetMap...',
-    'msg.none':'No verified result in this area','msg.noneHint':'The map holds no charger record here. That is a gap in OpenStreetMap, not proof that no charger exists. Zoom out, raise the radius, or add the station to OSM.',
+    'msg.none':"No station listed in this area",'msg.noneHint':"The sources do not cover this area fully. Chargers may still exist. Zoom out or increase the radius. Check the station before you drive.",
+    'msg.noFilter':"No stations match this view",
+    'msg.noFilterHint':"Clear the filters or widen your search radius.",
+    'msg.noPlace':"No place found",
+    'msg.partial':"OpenStreetMap did not respond. Results may be incomplete.",
+    'ocm.access4':"Membership required",
+    'ocm.access5':"Pay at the station",
+    'ocm.access7':"Contact the station before visiting",
     'msg.error':'The OpenStreetMap server did not answer, so there is no verified result right now. That is not evidence that no charger exists. Try again in a moment.',
     'msg.offline':'You are offline. Showing the last result saved on this device.',
     'msg.cached':'Saved on this device','msg.zoomIn':'Zoom in to load stations for this area','msg.searching':'Searching...',
@@ -296,13 +303,13 @@ const I18N = {
     'adm.conn':'Connectors (comma separated)','adm.mine':'Stations added on this device','adm.none':'Nothing added yet.',
     'adm.quality':'Data quality of the current result','adm.total':'Stations loaded','adm.noConn':'Missing connector tags',
     'adm.noPow':'Missing power','adm.noOp':'Missing operator','adm.stale':'Not updated in 2 years','adm.export':'Export JSON',
-    'about.title':'What is real and what is missing','about.body':'Every station here comes from OpenStreetMap, the public map database, read live. Nothing is invented and no coordinate is generated. Where the map has no information, the app says unknown instead of guessing.',
+    'about.title':'What is real and what is missing','about.body':"Station listings come from OpenStreetMap and a dated Open Charge Map export for Morocco. Stations added on this device are marked separately.",
     'about.missing':'What needs a server or a paid key','about.m1':'Live availability (free or occupied): needs a charging network API and a small server to hold its key. OpenStreetMap has no such data, so the app always shows "unknown".',
     'about.m2':'Prices per kWh: only shown when the map itself carries a price tag. Real tariffs need the operator APIs.',
     'about.m3':'Accounts, shared reviews and shared reports: need a database (Supabase or similar). Right now favourites, reviews and reports stay on this device.',
     'about.m4':'Road distance and drive time use the public OSRM demo server, best effort, no guarantee.',
     'about.m5':'Google Maps or Mapbox tiles need a paid key, which cannot sit in the page. The map uses OpenStreetMap based tiles instead.',
-    'about.cover':'Coverage','about.coverNote':'OpenStreetMap coverage is dense in Europe and thin in Morocco. A missing station means nobody mapped it yet, not that it does not exist.',
+    'about.cover':'Coverage','about.coverNote':"Coverage is incomplete. The Moroccan Open Charge Map snapshot supplements OpenStreetMap; it does not show live availability.",
     'about.licence':'Data licence: ODbL. Map tiles: CARTO and OpenStreetMap contributors.',
     'nav.apple':'Apple Maps','nav.google':'Google Maps','nav.geo':'Your maps app'},
   fr:{dir:'ltr',name:'Français',
@@ -327,7 +334,18 @@ const I18N = {
     'msg.locating':'Recherche de votre position...',
     'perm.body':'Pour trouver la borne la plus proche, l\'app a besoin de votre position. Elle est lue sur votre téléphone et n\'est envoyée nulle part.','msg.denied':'Permission de localisation refusée. Choisissez un pays ou cherchez une ville, ou autorisez la localisation dans le navigateur.',
     'msg.nogeo':'Aucune position reçue. Choisissez un pays ou cherchez une ville.','msg.loading':'Chargement des bornes réelles depuis OpenStreetMap...',
-    'msg.none':'Aucun résultat vérifié dans cette zone','msg.noneHint':'La carte ne contient aucune borne ici. C\'est un manque dans OpenStreetMap, pas une preuve qu\'il n\'y en a pas. Dézoomez, augmentez le rayon, ou ajoutez la borne sur OSM.',
+    'msg.none':"No station listed in this area",'msg.noneHint':"The sources do not cover this area fully. Chargers may still exist. Zoom out or increase the radius. Check the station before you drive.",
+    'msg.none':"Aucune borne répertoriée dans cette zone",
+    'msg.noneHint':"Nos sources ne couvrent pas toute cette zone. Des bornes peuvent exister. Dézoomez ou augmentez le rayon. Vérifiez la borne avant de partir.",
+    'msg.noFilter':"Aucune borne ne correspond",
+    'msg.noFilterHint':"Retirez les filtres ou élargissez le rayon de recherche.",
+    'msg.noPlace':"Aucun lieu trouvé",
+    'msg.partial':"OpenStreetMap n’a pas répondu. Les résultats peuvent être incomplets.",
+    'ocm.access4':"Abonnement requis",
+    'ocm.access5':"Paiement à la borne",
+    'ocm.access7':"Contactez la borne avant de vous déplacer",
+    'about.body':"Les bornes viennent d’OpenStreetMap et d’un export daté d’Open Charge Map pour le Maroc. Les ajouts de cet appareil sont indiqués à part.",
+    'about.coverNote':"La couverture reste partielle. L’export marocain d’Open Charge Map complète OpenStreetMap sans indiquer la disponibilité en direct.",
     'msg.error':'Le serveur OpenStreetMap n\'a pas répondu: aucun résultat vérifié pour l\'instant. Ce n\'est pas une preuve qu\'il n\'y a pas de borne. Réessayez dans un instant.',
     'msg.offline':'Vous êtes hors ligne. Affichage du dernier résultat enregistré sur cet appareil.',
     'msg.cached':'Enregistré sur cet appareil','msg.zoomIn':'Zoomez pour charger les bornes de cette zone','msg.searching':'Recherche...',
@@ -347,13 +365,13 @@ const I18N = {
     'adm.conn':'Connecteurs (séparés par virgule)','adm.mine':'Bornes ajoutées sur cet appareil','adm.none':'Rien pour l\'instant.',
     'adm.quality':'Qualité des données du résultat actuel','adm.total':'Bornes chargées','adm.noConn':'Sans connecteurs',
     'adm.noPow':'Sans puissance','adm.noOp':'Sans opérateur','adm.stale':'Pas mises à jour depuis 2 ans','adm.export':'Exporter JSON',
-    'about.title':'Ce qui est réel et ce qui manque','about.body':'Chaque borne vient d\'OpenStreetMap, la base cartographique publique, lue en direct. Rien n\'est inventé et aucune coordonnée n\'est générée. Là où la carte n\'a pas l\'information, l\'app dit inconnu au lieu de deviner.',
+    'about.title':'Ce qui est réel et ce qui manque','about.body':"Station listings come from OpenStreetMap and a dated Open Charge Map export for Morocco. Stations added on this device are marked separately.",
     'about.missing':'Ce qui exige un serveur ou une clé payante','about.m1':'Disponibilité en direct (libre ou occupée): exige l\'API d\'un réseau de recharge et un petit serveur pour garder sa clé. OpenStreetMap n\'a pas cette donnée, donc l\'app affiche toujours « inconnu ».',
     'about.m2':'Prix au kWh: affichés seulement si la carte porte une étiquette de prix. Les vrais tarifs exigent les API des opérateurs.',
     'about.m3':'Comptes, avis et signalements partagés: exigent une base de données (Supabase ou autre). Aujourd\'hui favoris, avis et signalements restent sur cet appareil.',
     'about.m4':'Distance et temps par la route: serveur public OSRM, au mieux, sans garantie.',
     'about.m5':'Les tuiles Google Maps ou Mapbox exigent une clé payante, impossible à cacher dans la page. La carte utilise des tuiles basées sur OpenStreetMap.',
-    'about.cover':'Couverture','about.coverNote':'La couverture OpenStreetMap est dense en Europe et faible au Maroc. Une borne absente signifie que personne ne l\'a cartographiée, pas qu\'elle n\'existe pas.',
+    'about.cover':'Couverture','about.coverNote':"Coverage is incomplete. The Moroccan Open Charge Map snapshot supplements OpenStreetMap; it does not show live availability.",
     'about.licence':'Licence des données: ODbL. Tuiles: CARTO et contributeurs OpenStreetMap.',
     'nav.apple':'Apple Maps','nav.google':'Google Maps','nav.geo':'Votre app de cartes'},
   ar:{dir:'rtl',name:'العربية',
@@ -378,7 +396,18 @@ const I18N = {
     'msg.locating':'كنقلب على موقعك...',
     'perm.body':'باش نلقاو أقرب محطة ليك، التطبيق كيحتاج موقعك. كيتقرا فالتيليفون ديالك و ما كيتصيفطش فين ما كان.','msg.denied':'ما عطيتيش إذن الموقع. اختار بلاد ولا قلب على مدينة، ولا سمح بالموقع فإعدادات المتصفح.',
     'msg.nogeo':'الجهاز ما عطاناش الموقع. اختار بلاد ولا قلب على مدينة.','msg.loading':'كنجيب المحطات الحقيقية من OpenStreetMap...',
-    'msg.none':'ما عندناش نتيجة مؤكدة فهاد المنطقة','msg.noneHint':'الخريطة ما فيها حتى تسجيل لمحطة هنا. هادي ثغرة فـOpenStreetMap، ماشي دليل بلي ما كاينة حتى محطة. صغّر الخريطة، كبّر المسافة، ولا زيد المحطة فـOSM.',
+    'msg.none':"No station listed in this area",'msg.noneHint':"The sources do not cover this area fully. Chargers may still exist. Zoom out or increase the radius. Check the station before you drive.",
+    'msg.none':"ما تسجلات حتى محطة فهاد المنطقة",
+    'msg.noneHint':"المصادر ديالنا ما كاتغطيش هاد المنطقة كاملة. ممكن تكون فيها محطات. بعّد الخريطة ولا كبّر المسافة، وتأكد من المحطة قبل ما تمشي.",
+    'msg.noFilter':"ما بان حتى شاحن بهاد الاختيارات",
+    'msg.noFilterHint':"حيّد الفلاتر ولا كبّر مسافة البحث.",
+    'msg.noPlace':"ما لقيناش هاد البلاصة",
+    'msg.partial':"OpenStreetMap ما جاوبش. النتائج تقدر تكون ناقصة.",
+    'ocm.access4':"خاص الانخراط",
+    'ocm.access5':"الأداء فالمحطة",
+    'ocm.access7':"تاصل بالمحطة قبل ما تمشي",
+    'about.body':"المحطات من OpenStreetMap ومن نسخة مؤرخة ديال Open Charge Map للمغرب. المحطات اللي زدتي فهاد الجهاز مبيّنة بوحدها.",
+    'about.coverNote':"التغطية باقي ناقصة. نسخة Open Charge Map للمغرب كتكمّل OpenStreetMap، ولكن ما كتبينش التوفر دابا.",
     'msg.error':'سيرفر OpenStreetMap ما جاوبش، داكشي علاش ما عندناش نتيجة مؤكدة دابا. هادشي ماشي دليل بلي ما كاينة حتى محطة. عاود من بعد شوية.',
     'msg.offline':'ما كاينش الإنترنت. كنوري ليك آخر نتيجة مسجلة فهاد الجهاز.',
     'msg.cached':'مسجلة فهاد الجهاز','msg.zoomIn':'كبّر الخريطة باش تجيب محطات هاد المنطقة','msg.searching':'كنقلب...',
@@ -398,13 +427,13 @@ const I18N = {
     'adm.conn':'الموصلات (مفصولة بفاصلة)','adm.mine':'محطات مزيدة فهاد الجهاز','adm.none':'ما كاين حتى شي حاجة.',
     'adm.quality':'جودة البيانات فالنتيجة الحالية','adm.total':'محطات محملة','adm.noConn':'بلا موصلات',
     'adm.noPow':'بلا قدرة','adm.noOp':'بلا شركة','adm.stale':'ما تحدثاتش من عامين','adm.export':'تصدير JSON',
-    'about.title':'شنو حقيقي و شنو ناقص','about.body':'كل محطة هنا جاية من OpenStreetMap، قاعدة الخرائط العمومية، مقروءة مباشرة. ما كاين حتى شي محطة مخترعة و ما كاين حتى شي إحداثيات متولدة. فين الخريطة ما عندهاش المعلومة، التطبيق كيقول «غير معروف» بدل ما يخمن.',
+    'about.title':'شنو حقيقي و شنو ناقص','about.body':"Station listings come from OpenStreetMap and a dated Open Charge Map export for Morocco. Stations added on this device are marked separately.",
     'about.missing':'شنو كيحتاج سيرفر ولا مفتاح مدفوع','about.m1':'الحالة المباشرة (متاحة ولا مشغولة): كتحتاج API ديال شبكة شحن و سيرفر صغير يحفظ المفتاح. OpenStreetMap ما عندهاش هاد المعلومة، داكشي علاش التطبيق دايما كيبين «غير معروفة».',
     'about.m2':'الأثمنة بالكيلوواط ساعة: كتبان غير إلا كانت الخريطة فيها علامة الثمن. الأثمنة الحقيقية كتحتاج APIs ديال الشركات.',
     'about.m3':'الحسابات، المراجعات و التبليغات المشتركة: كتحتاج قاعدة بيانات (Supabase ولا شي حاجة بحالها). دابا المفضلة، المراجعات و التبليغات كيبقاو فهاد الجهاز.',
     'about.m4':'المسافة و الوقت بالطريق: سيرفر OSRM العمومي، على قدر المستطاع، بلا ضمان.',
     'about.m5':'خرائط Google ولا Mapbox كتحتاج مفتاح مدفوع، و ما يمكنش يتخبا فالصفحة. الخريطة كتستعمل خرائط مبنية على OpenStreetMap.',
-    'about.cover':'التغطية','about.coverNote':'تغطية OpenStreetMap كثيفة فأوروبا و ضعيفة فالمغرب. محطة ناقصة كتعني بلي حتى حد ما رسمها، ماشي بلي ما كايناش.',
+    'about.cover':'التغطية','about.coverNote':"Coverage is incomplete. The Moroccan Open Charge Map snapshot supplements OpenStreetMap; it does not show live availability.",
     'about.licence':'رخصة البيانات: ODbL. الخرائط: CARTO و مساهمين OpenStreetMap.',
     'nav.apple':'Apple Maps','nav.google':'Google Maps','nav.geo':'تطبيق الخرائط ديالك'},
   es:{dir:'ltr',name:'Español',
@@ -429,7 +458,18 @@ const I18N = {
     'msg.locating':'Buscando tu posición...',
     'perm.body':'Para encontrar el punto más cercano, la app necesita tu posición. Se lee en tu teléfono y no se envía a ningún sitio.','msg.denied':'Permiso de ubicación denegado. Elige un país o busca una ciudad, o permite la ubicación en el navegador.',
     'msg.nogeo':'El dispositivo no dio posición. Elige un país o busca una ciudad.','msg.loading':'Cargando puntos reales de OpenStreetMap...',
-    'msg.none':'Ningún resultado verificado en esta zona','msg.noneHint':'El mapa no tiene ningún registro aquí. Es un hueco en OpenStreetMap, no prueba de que no exista. Aleja el mapa, sube el radio o añade el punto a OSM.',
+    'msg.none':"No station listed in this area",'msg.noneHint':"The sources do not cover this area fully. Chargers may still exist. Zoom out or increase the radius. Check the station before you drive.",
+    'msg.none':"No hay puntos registrados en esta zona",
+    'msg.noneHint':"Las fuentes no cubren toda esta zona. Puede haber cargadores. Aleja el mapa o amplía el radio. Comprueba el punto antes de salir.",
+    'msg.noFilter':"Ningún punto coincide",
+    'msg.noFilterHint':"Quita los filtros o amplía el radio de búsqueda.",
+    'msg.noPlace':"No se encontró el lugar",
+    'msg.partial':"OpenStreetMap no respondió. Los resultados pueden estar incompletos.",
+    'ocm.access4':"Se requiere suscripción",
+    'ocm.access5':"Pago en el punto",
+    'ocm.access7':"Contacta con el punto antes de ir",
+    'about.body':"Los puntos proceden de OpenStreetMap y de una exportación fechada de Open Charge Map para Marruecos. Los añadidos en el dispositivo se indican aparte.",
+    'about.coverNote':"La cobertura es parcial. La exportación marroquí de Open Charge Map complementa OpenStreetMap sin indicar disponibilidad en vivo.",
     'msg.error':'El servidor de OpenStreetMap no respondió: ahora no hay un resultado verificado. Esto no prueba que no exista ningún punto. Inténtalo otra vez.',
     'msg.offline':'Estás sin conexión. Mostrando el último resultado guardado en este dispositivo.',
     'msg.cached':'Guardado en este dispositivo','msg.zoomIn':'Acerca el mapa para cargar los puntos de esta zona','msg.searching':'Buscando...',
@@ -449,13 +489,13 @@ const I18N = {
     'adm.conn':'Conectores (separados por coma)','adm.mine':'Puntos añadidos en este dispositivo','adm.none':'Nada todavía.',
     'adm.quality':'Calidad de datos del resultado actual','adm.total':'Puntos cargados','adm.noConn':'Sin conectores',
     'adm.noPow':'Sin potencia','adm.noOp':'Sin operador','adm.stale':'Sin actualizar en 2 años','adm.export':'Exportar JSON',
-    'about.title':'Qué es real y qué falta','about.body':'Cada punto viene de OpenStreetMap, la base cartográfica pública, leída en vivo. Nada está inventado y ninguna coordenada se genera. Donde el mapa no tiene el dato, la app dice desconocido en lugar de adivinar.',
+    'about.title':'Qué es real y qué falta','about.body':"Station listings come from OpenStreetMap and a dated Open Charge Map export for Morocco. Stations added on this device are marked separately.",
     'about.missing':'Qué necesita un servidor o una clave de pago','about.m1':'Disponibilidad en vivo (libre u ocupado): necesita la API de una red de carga y un pequeño servidor para guardar su clave. OpenStreetMap no tiene ese dato, así que la app siempre muestra «desconocido».',
     'about.m2':'Precios por kWh: solo se muestran si el mapa lleva etiqueta de precio. Las tarifas reales necesitan las APIs de los operadores.',
     'about.m3':'Cuentas, opiniones e informes compartidos: necesitan una base de datos (Supabase o similar). Ahora favoritos, opiniones e informes se quedan en este dispositivo.',
     'about.m4':'Distancia y tiempo por carretera: servidor público OSRM, sin garantía.',
     'about.m5':'Las teselas de Google Maps o Mapbox necesitan una clave de pago, que no puede ir en la página. El mapa usa teselas basadas en OpenStreetMap.',
-    'about.cover':'Cobertura','about.coverNote':'La cobertura de OpenStreetMap es densa en Europa y escasa en Marruecos. Un punto ausente significa que nadie lo ha mapeado, no que no exista.',
+    'about.cover':'Cobertura','about.coverNote':"Coverage is incomplete. The Moroccan Open Charge Map snapshot supplements OpenStreetMap; it does not show live availability.",
     'about.licence':'Licencia de datos: ODbL. Teselas: CARTO y colaboradores de OpenStreetMap.',
     'nav.apple':'Apple Maps','nav.google':'Google Maps','nav.geo':'Tu app de mapas'}
 };
@@ -495,6 +535,12 @@ const MOROCCO_CITIES = [
  ['Ouarzazate','ورزازات',30.9189,-6.8934],['Laâyoune','العيون',27.1536,-13.2033],['Mohammedia','المحمدية',33.6861,-7.3830],
  ['Khouribga','خريبكة',32.8811,-6.9063],['Essaouira','الصويرة',31.5085,-9.7595]
 ];
+// Open Charge Map Contributors (CC BY 4.0). Selected public listings, coordinates rounded,
+// ports normalized; snapshot 2026-04-22. Station status below is never live.
+const OCM_SOURCE = 'https://github.com/openchargemap/ocm-export/tree/8e3bedca48ca94807d96b2f5e7ee02cffe63ae54/data/MA';
+const OCM_DATE = '2026-04-22';
+const OCM_LICENSE = 'https://creativecommons.org/licenses/by/4.0/';
+const OCM_MA = [[101036,33.905479,-6.777813,"TotalEnergies Relais Bouregreg Total","Oumazza أم عزة","Périphérique de Rabat A5","(Unknown Operator)","2024-04-30",4,[[33,50,1]]],[134336,34.87559,-6.213646,"WINXO Moulay Bousselham","Moulay Bousselham","\tAire de Repos Moulay Bousselham","Kilowatt.ma","2025-04-28",5,[[25,22,null]]],[134516,34.021226,-6.84155,"TotalEnergies Tamesna","Rabat","Boulevard Hassan II, Place bab Tamesna","Kilowatt.ma","2025-04-28",1,[[1036,22,1]]],[134536,33.509875,-7.607964,"TotalEnergies Al Baida Casablanca ","Casablanca","Autoroute A1","(Unknown Operator)","2024-06-25",1,[[33,180,2],[33,50,2],[1036,43,2]]],[134738,35.168908,-6.121521,"Afriquia Larache",null,"Autoroute A5 Larache.","Fastvolt","2024-06-13",1,[[1036,22,1],[33,50,1]]],[134790,35.470389,-6.004476,"Afriquia Asilah","Asilah","Autoroute A1","Fastvolt","2024-04-29",1,[[33,50,1],[1036,22,1],[2,50,1]]],[146354,31.487129,-8.655319,"TotalEnergies Chichaoua vers Sud","Chichaoua","Autouroute A3 - Casablanca - Agadir","(Unknown Operator)","2025-05-19",4,[[1036,43,1],[33,50,1]]],[146595,33.222513,-7.573211,"Afriquia Berrechid","Berrechid","Autoroute A3","Fastvolt","2024-04-29",1,[[1036,22,1],[2,50,1],[33,50,1]]],[146596,33.779744,-7.232862,"Shell aire de repos Bouznika","Bouznika","Autoroute A1","(Unknown Operator)","2025-06-11",1,[[25,22,2],[33,120,4]]],[175168,32.909447,-6.904872,"RR403","Khouribga ","RR403","Kilowatt.ma","2026-01-11",4,[[33,22,1]]],[190923,33.484038,-7.625511,"Afriquia Bouskoura 100kW","Bouskoura بوسكورة","Afriquia Bouskoura","Fastvolt","2024-04-29",1,[[33,100,1],[33,50,1],[2,50,1],[1036,22,1],[1036,22,1]]],[190924,33.57714,-7.674521,"Afriquia Hay Hassani","Casablanca","Station Afriquia","Fastvolt","2025-04-06",1,[[33,50,1],[2,50,1],[1036,22,1]]],[192300,33.973976,-6.829545,"Sela Gallery (Ex Label Gallery)","Rabat","Avenue Mohammed VI شارع محمد السادس","Kilowatt.ma","2025-04-28",1,[[1036,22,2]]],[193605,34.035945,-5.004027,"Avenue Allal Ben Abdallah","Fez","Avenue Allal Ben Abdallah","Kilowatt.ma","2025-04-28",4,[[1036,22,2]]],[204322,30.939103,-6.977385,"Winxo - Motel budget Safari - Café Restaurant","Ouarzazate","RN 10","Kilowatt.ma","2025-04-28",1,[[1036,22,2]]],[207016,34.834664,-5.543029,"Apia Restaurant","Ouazzane","RN13","Kilowatt.ma","2025-04-28",1,[[1036,22,1]]],[208638,35.277283,-2.958151,"Aeropuerto de Melilla","Melilla","Parking general P1",null,"2026-01-08",5,[[25,11,1]]],[211226,33.840255,-5.521766,"Afriquia Meknes Riad El Menzeh","Meknès ","RN13","Fastvolt","2025-04-28",5,[[33,50,1],[2,50,1],[1036,22,1]]],[211228,33.897814,-5.534756,"Afriquia Boulevard des F.A.R شارع الجيش الملكي","Meknès","Boulevard des F.A.R شارع الجيش الملكي","Fastvolt","2024-04-29",1,[[25,22,2]]],[211229,33.982373,-5.028837,"Afriquia Miami Fès","Fès","Pénétrante de Fès","Fastvolt","2025-03-20",1,[[33,50,1],[2,50,1],[1036,22,1]]],[211230,31.496059,-9.75509,"Afriquia Essaouira","Essaouira ","RN8","Fastvolt","2024-06-12",4,[[25,22,1],[33,50,1]]],[259608,32.292743,-9.234626,"Label Galerie Safi ","Safi","Av Zerktouni","Kilowatt.ma","2025-04-28",1,[[1036,22,2]]],[265402,33.487143,-7.633674,"Les Terasses Gourmandes - Kilowatt.ma","Bouskoura","Bouskoura","Kilowatt.ma","2024-05-23",5,[[33,180,2]]],[266428,31.918139,-8.023951,"Station Afriquia Sidi Bou OTHMAN","Marrakech","Station Afriquia Sidi Bou OTHMAN","Fastvolt","2025-12-25",1,[[1036,22,1],[33,50,2]]],[266515,33.3797,-7.566667,"Station Afriquia Nouasseur","CASABLANCA","Station Afriquia Nouasseur","Fastvolt","2025-04-28",1,[[1036,22,3],[33,50,2]]],[266542,33.968891,-6.864245,"Afriquia Rabat Al Melia","RABAT","Boulevard Al Melia Hay Riad","Fastvolt","2025-03-19",1,[[33,50,1],[2,50,1],[1036,22,2],[33,100,2]]],[300176,34.057936,-6.801969,"[Kilowatt.ma] Carrefour Salé","Salé","Angle Route Nationale de Kénitra et, Av. Assalam","Kilowatt.ma","2024-07-02",1,[[1036,22,4]]],[302526,35.666749,-5.965808,"Tesla Supercharger Tangier Tanger","Tanger","RN1","Tesla (Tesla-only charging)","2026-04-03",4,[[33,150,4]]],[302527,33.991217,-6.836834,"Tesla Supercharger Rabat","Rabat","Inside Sofitel Palais Des Roses","Tesla (Tesla-only charging)","2026-03-17",4,[[33,150,4]]],[302528,33.996971,-4.970024,"Tesla Supercharger Fes","Fes","RN4 Route de Sefrou","Tesla (Tesla-only charging)","2026-03-17",4,[[33,150,4]]],[302529,33.586342,-7.638956,"Tesla Supercharger Casablanca","Casablanca","Boulevard Massira","Tesla (Tesla-only charging)","2026-03-17",4,[[33,150,4]]],[302530,31.622062,-8.001945,"Tesla Supercharger Marrakech","Marrakech","Sofitel Marrakech Rue Haroun Errachid","Tesla (Tesla-only charging)","2026-03-17",4,[[33,150,4]]],[302531,30.391905,-9.597125,"Tesla Supercharger Agadir","Agadir","Corniche Tawada ⴽⵓⵔⵏⵉⵛ ⵜⴰⵡⴰⴷⴰ كورنيش تاوادا","Tesla (Tesla-only charging)","2026-03-17",4,[[33,150,4]]],[311272,34.032529,-6.828238,"FastVolt Fairmont La Marina Rabat-Salé","Rabat - Salé","La marina, Avenue de Fes, Rabat","Fastvolt","2025-03-29",1,[[33,50,1],[2,50,1]]],[311274,34.289235,-6.506759,"FastVolt - Afriquia MC Village","Kénitra","KM 8, route de tanger Kenitra","Fastvolt","2025-03-29",1,[[33,100,2],[1036,22,1]]],[311283,35.83336,-5.355124,"FastVolt Afriquia Fnideq","Fnideq ","N13 Rn 9 Pk 230+532","Fastvolt","2025-03-29",1,[[33,50,1],[1036,43,1]]],[311298,34.304665,-6.366853,"FastVolt Afriquia Kenitra AFZ","Kenitra","N4, Zone Franche","(Unknown Operator)","2025-03-29",1,[[33,50,1],[1036,22,1]]],[311306,35.833387,-5.355127,"FastVolt Afriquia Fnideq","Fnideq","RJMV+9WF, N13","Fastvolt","2025-03-29",1,[[33,50,1],[1036,43,1]]],[311307,34.230542,-6.585311,"FastVolt  Afriquia Narjiss ADM","Kénitra","Aire de repos Autoroute Kénitra vers Rabat PK 27+500","Fastvolt","2025-03-29",1,[[33,50,1],[1036,43,1]]],[311309,35.802414,-5.743559,"FastVolt Afriquia Mnar","Tanger","R734+2GV","Fastvolt","2025-03-29",1,[[33,100,1],[1036,22,3]]],[311310,35.716105,-5.904593,"FASVOLT - Afriquia Tanger Zone Franche","Tanger","Zone Franche Tanger","Fastvolt","2025-03-29",1,[[33,50,1],[2,50,1],[1036,22,1]]],[311362,34.772008,-1.941926,"FastVolt Afriquia Technopole Oujda","Oujda","RN n°2 PK564+400 Commune rural Ahl Angad","Fastvolt","2025-03-29",1,[[33,50,1],[1036,22,1]]],[311363,34.727397,-1.923922,"FastVolt Afriquia Oujda National Gaz","Oujda","P33+VCG2 ","Fastvolt","2025-03-29",1,[[1036,22,2]]],[311364,35.736168,-5.34251,"FastVolt Afriquia Marinasmir","Mdiq","Centre ville ","FastNed","2025-03-29",1,[[1036,22,2]]],[311365,34.614912,-2.439474,"FastVolt Afriquia ADM Laayoune","El  Aioun","Aire de service de Laayoune PK 281","Fastvolt","2025-03-29",1,[[1036,22,2]]],[311366,34.310045,-3.747629,"FastVolt Afriquia ADM Msoun","Msoun","PK 149, Aire de service","Fastvolt","2025-03-29",1,[[1036,22,2]]],[311367,32.323402,-6.380763,"FastVolt Afriquia PLM Beni Mellal","Beni Mellal","route de khouribga, boulevard mohamed 5","Fastvolt","2025-03-29",1,[[33,50,1],[2,50,1],[1036,22,1]]],[311368,31.645658,-7.976845,"FastVolt Afriquia Bab Al Kelaa Marrakech","Marrakesh","J2WF=66Q, route de Fès","Fastvolt","2025-03-29",1,[[33,100,1],[1036,22,1]]],[311370,31.699396,-7.984481,"FastVolt Kia Maroc Succursale Marrakech","Marrakech","M2X8+P4M, P2008, OUAHAT SIDI BRAHIM","Fastvolt","2025-03-29",1,[[33,50,1],[1036,43,1]]],[311371,31.025271,-9.023108,"FastVolt Afriquia ADM Lmintanout","Lmintanout","Autoroute agadir vers marrakech","Fastvolt","2025-03-29",1,[[1036,22,2]]],[311372,31.025544,-9.024822,"Winxo Imintanoute","Imintanoute","Autoroute marrakech vers agadir ",null,"2025-03-29",1,[[1036,22,2]]],[311374,32.29653,-9.190623,"FastVolt Socozed Safi","Safi","Station service Afriquia Socozed","Fastvolt","2025-03-29",5,[[33,50,1],[1036,22,1]]],[311375,33.777367,-7.233369,"FastVolt Afriquia Al Boustane","Marrakech","ADM Mohammadia ","Fastvolt","2025-12-22",5,[[33,240,1],[1036,22,2],[33,360,3]]],[311376,33.996482,-4.99169,"FastVolt Afriquia Hamza Fes","Fes","avenue Moulay Abdellah, Fes, Morocco","Fastvolt","2025-03-29",5,[[1036,22,2]]],[311380,35.084462,-2.935422,"kilowatt.ma- Selouane Winxo Groupe Aliman","Nador","33M7+VRF, Selouane, Maroc","Kilowatt.ma","2025-03-29",5,[[1036,22,2]]],[311412,35.777569,-5.803484,"FastVolt Place Des Nations Unies Tanger, Somagec","Tanger","Q5HW+6GH, Tanger, Morocco","Fastvolt","2025-03-31",5,[[1036,22,2]]],[311467,33.550173,-7.615704,"Afriquia Panoramique FastVolt Parking sous-sol","Casablanca","H92M+3QW Bd Panoramique","Fastvolt","2025-04-04",5,[[33,50,1],[2,50,1],[1036,22,1]]],[311468,33.505456,-7.67814,"FastVolt Afriquia Lissasfa Exit","Casablanca","Sortie Lissasfa A102 direction El Jadida","Fastvolt","2025-04-04",5,[]],[311510,35.745724,-5.846453,"FastVolt Marjane Tanger ","Tanger","P5W3+5C9, Tangier, Morocco","Fastvolt","2025-04-06",5,[[1036,22,3]]],[311511,35.767986,-5.859296,"FastVolt Afriquia Golf Tanger","Tanger","Lotissement Al Bahraine, Moujahidine","Fastvolt","2025-04-06",5,[[1036,22,2]]],[311512,33.607379,-7.621652,"FastVolt Parking Marina Shopping","Casablanca","Sidi Mohammed Ben Abdellah Boulevard, Ancienne Medina, Arrondissement de Sidi Belyout","Fastvolt","2025-04-06",5,[[1036,22,4]]],[311513,33.558845,-7.644936,"FastVolt Afriquia Oasis","Casablanca","Route Al Jamiaa, Ferme Bretonne, Préfecture d'arrondissement de Hay Hassan","Fastvolt","2025-04-06",5,[[33,50,1],[2,50,1]]],[311514,33.544727,-7.640403,"FastVolt Marjane California","Casablanca","Marjane, Boulevard Panoramique, Californie, Arrondissement d'Aïn-Chock","Fastvolt","2025-04-06",5,[[1036,22,4]]],[311515,33.352565,-7.979709,"FastVolt Afriquia Lbir Jdid","Bir Jdid","Aire de Service Bir Jdid, Autoroute Safi vers Rabat","Fastvolt","2025-04-06",5,[[1036,22,2]]],[311516,35.087879,-2.238822,"Kilowatt.ma - Town Hall Saidia","Saidia","Camping de Mansour, Avenue Hassan II, Saïdia","Kilowatt.ma","2025-04-06",5,[[1036,11,2]]],[311517,35.111052,-2.295538,"Kilowatt.ma - Marina Saidia Resorts","Saidia","RN16;RP6000, Laâtamna, Caïdat de Laâtamna","Kilowatt.ma","2025-04-06",5,[[1036,22,2]]],[311616,34.045844,-4.994938,"Central Commercial Borj Fes","Fes","Borj Fez, Boulevard Allal El Fassi, Agdal, Arrondissement d'Agdal, Fès","Kilowatt.ma","2025-04-28",5,[[1036,22,2]]],[311617,34.034568,-5.015748,"Commune de Fès","Fes","Hay Doukkarate, Arrondissement d'Agdal, Fès","Kilowatt.ma","2025-04-28",5,[[1036,22,1]]],[311618,33.892134,-5.54086,"Kilowatt.ma - Carrefour market Label' Galery Meknes","Meknes","Carrefour, Avenue Allal Ben Abdellah, Meknès","Kilowatt.ma","2025-04-29",5,[[1036,22,2]]],[311620,33.030682,-8.534788,"TotalEnergies Relais Mazagan","El Jadida","Aire de Service Jorf Lasfar, Autoroute Rabat - Safi, Oulad Hcine","Kilowatt.ma","2025-04-28",5,[[1036,22,1]]],[311621,30.904195,-6.898011,"Ecolodge la Palmeraie","Ouarzazate","Palm Grove restaurant, Tajda, Ouarzazate","Kilowatt.ma","2025-04-28",4,[[1036,2,1]]],[311791,35.196551,-3.893826,"Total Energies Sfiha Ajdir El Hoceïma","Al Hoceima","N16",null,"2025-04-29",1,[[1036,22,1]]],[312704,31.48676,-8.65513,"TotalEnergies Chichaoua vers Nord","Chichaoua","Aire De Repos Chichaoua","(Unknown Operator)","2025-05-19",1,[[33,50,1],[1036,43,1]]],[313652,35.836368,-5.556692,"FastVolt Afriquia FastVolt Ksar Sghir Tanger Med","Ksar Sghir ","autoroute Tanger MED","Fastvolt","2025-06-13",5,[[33,100,1],[1036,22,1]]],[313956,35.65171,-5.309647,"Kilowatt.ma - Ikea Tétouane","Tetouane","Maha Beach Resort, M'Diq","Kilowatt.ma","2025-06-16",1,[[33,50,1],[1036,7,4]]],[313957,35.870034,-5.520145,"Tanger Med Port Authority","Ksar El Majaz","RN16, Ksar El Majaz, caïdat de Ksar El Majaz, Cercle d'Anjra","(Unknown Operator)","2025-06-16",1,[[33,50,2]]],[314010,34.644874,-6.407605,"FastVolt Afriquia Mnasra 2 vers Sud 100 kW","Bahhara Oulad Ayad بحارة أولاد عياد","Aire de Service M'Nasra, Autoroute Port Tanger Med","Fastvolt","2025-06-19",1,[[33,100,2],[1036,22,1]]],[460398,33.947858,-6.870084,"kilowatt - Aswak Assalam","Rabat","Avenue mehdi benbarka","Kilowatt.ma","2025-08-15",4,[[33,180,2],[33,40,1]]],[471453,35.157918,-3.978218,"FastVolt Afriquia Al Hoceima","Al Hoceima","N16","Fastvolt","2025-12-22",5,[[33,50,2]]],[471455,35.035203,-2.34405,"FastVolt Afriquia Berkane","Berkane","N16","Fastvolt","2025-12-22",5,[[33,50,2]]],[471457,34.1968,-4.277819,"FastVolt Afriquia Ouad Amlil","Ouad Amlil","N16","Fastvolt","2026-02-05",5,[[33,50,1]]]];
 const SOCKETS = {
  'socket:type2':{id:'type2',dc:false,label:'Type 2'},
  'socket:type2_combo':{id:'ccs',dc:true,label:'CCS'},
@@ -534,7 +580,7 @@ const S = {
   country: store.get('country','MA'),
   stations: [], view: 'list', selected: null, origin: null,
   loading:false, lastQuery:null, sort:'nearest', filters:{conn:[],dc:null,power:null,fee:null,open24:false},
-  snapshot:null, source:null, offline:false, addressCache: store.get('addr',{})
+  snapshot:null, source:null, offline:false, osmPartial:false, osmLoading:false, addressCache: store.get('addr',{})
 };
 function t(k){ const L=I18N[S.lang]||I18N.en; return L[k]!=null?L[k]:(I18N.en[k]!=null?I18N.en[k]:k); }
 function countryName(code){
@@ -590,7 +636,7 @@ async function overpassFetch(query){
       clearTimeout(timer);
       if(!res.ok) throw new Error('HTTP '+res.status);
       const j=await res.json();
-      if(!j||!Array.isArray(j.elements)) throw new Error('bad payload');
+      if(!j||!Array.isArray(j.elements)||j.remark) throw new Error('incomplete Overpass response');
       S.source=ep;
       return j;
     }catch(e){ clearTimeout(timer); lastErr=e; }
@@ -657,11 +703,38 @@ function normStation(e){
     local:false, status:'unknown'
   };
 }
+const OCM_CONNECTORS = {
+  2:['chademo','CHAdeMO',true], 25:['type2','Type 2',false],
+  33:['ccs','CCS',true], 35:['iec60309','IEC 60309',false], 1036:['type2','Type 2',false]
+};
+function ocmStations(bbox){
+  return OCM_MA.filter(([,lat,lon])=>bbox.contains([lat,lon])).map(([id,lat,lon,name,city,street,operator,updated,usage,connections])=>{
+    const sockets=connections.flatMap(([type,kw,count])=>{
+      const port=OCM_CONNECTORS[type];
+      return port ? [{id:port[0],label:port[1],dc:port[2],kw:kw||null,count:count||null}] : [];
+    });
+    return {id:'ocm/'+id, source:'ocm',lat,lon,name,city,street,operator,updated,usage,sockets,
+      maxKw:Math.max(0,...sockets.map(c=>c.kw||0))||null,
+      hasDC:sockets.some(c=>c.dc),hasAC:sockets.some(c=>!c.dc),
+      ports:sockets.reduce((sum,c)=>sum+(c.count||0),0)||null,local:false,status:'unknown'};
+  });
+}
+function stationDuplicate(a,b){
+  const km=haversine(a,b);
+  const an=placeKey(a.name), bn=placeKey(b.name);
+  const sameName=an&&bn&&(an===bn||(Math.min(an.length,bn.length)>=8&&(an.includes(bn)||bn.includes(an))));
+  return km<0.025 || (km<0.15&&sameName);
+}
+function ocmCredit(){
+  return '<a href="'+OCM_SOURCE+'" target="_blank" rel="noopener">Open Charge Map Contributors</a> · '+
+    '<a href="'+OCM_LICENSE+'" target="_blank" rel="noopener">CC BY 4.0</a> · <bdi>'+OCM_DATE+'</bdi>';
+}
+function ocmAccess(s){ return s.usage && s.usage!==1 ? t('ocm.access'+s.usage) : ''; }
 function cacheKey(bb){ return 'q:'+bb; }
-function cacheGet(k){
+function cacheGet(k, allowStale=false){
   const all=store.get('cache',{}); const e=all[k];
   if(!e) return null;
-  if(Date.now()-e.t>6*3600*1000) return null;
+  if(!allowStale&&Date.now()-e.t>6*3600*1000) return null;
   return e;
 }
 function cacheSet(k,v){
@@ -674,38 +747,53 @@ function cacheSet(k,v){
 function localStations(){
   return store.get('local',[]).map(s=>({...s,local:true,status:'unknown',sockets:s.sockets||[],hasDC:(s.sockets||[]).some(x=>x.dc),hasAC:(s.sockets||[]).some(x=>!x.dc)}));
 }
+let areaSeq=0;
 async function loadArea(bbox,opts){
   opts=opts||{};
+  const seq=++areaSeq;
+  const requested=bbox;
   const cl=clampBBox(bbox); bbox=cl.bbox; S.clipped=cl.clipped;
   const key=cacheKey(bboxStr(bbox));
   const hit=cacheGet(key);
-  S.loading=true; S.offline=false;
-  if(!opts.silent) renderList();
+  const supplemental=ocmStations(opts.coverRoute ? requested : bbox);
+  const home=localStations();
+  const nearHome=home.filter(st=>bbox.contains([st.lat,st.lon]));
+  function merge(elements){
+    const seen=new Set(), out=[];
+    elements.forEach(e=>{ const st=normStation(e); if(st&&!seen.has(st.id)){ seen.add(st.id); out.push(st); } });
+    supplemental.forEach(st=>{ if(st.id!==opts.preferStation && out.some(other=>stationDuplicate(other,st))) return; out.push(st); });
+    nearHome.forEach(st=>{ if(!seen.has(st.id)) out.push(st); });
+    return out;
+  }
+  function useStations(stations){
+    S.stations=stations;
+    if(S.origin) S.stations.forEach(st=>{ st.air=haversine(S.origin,st); });
+  }
+  S.offline=false; S.osmPartial=false; S.osmLoading=!hit; S.snapshot=null;
+  useStations(merge([]));
+  S.loading=!S.stations.length;
+  if(!opts.silent) renderAll();
   try{
     let elements, snapshot=null;
     if(hit){ elements=hit.v.elements; snapshot=hit.v.snapshot; S.offline=true; }
     else{
       const j=await overpassFetch(overpassQuery(bbox));
-      elements=j.elements||[];
+      elements=j.elements;
       snapshot=(j.osm3s&&j.osm3s.timestamp_osm_base)||null;
-      cacheSet(key,{elements:elements,snapshot:snapshot});
+      cacheSet(key,{elements,snapshot});
     }
+    if(seq!==areaSeq) return false;
     S.snapshot=snapshot;
-    const seen={}; const out=[];
-    elements.forEach(e=>{ const s=normStation(e); if(s&&!seen[s.id]){ seen[s.id]=1; out.push(s); } });
-    localStations().forEach(s=>{ if(!seen[s.id]) out.push(s); });
-    S.stations=out;
-    if(S.origin){
-      S.stations.forEach(s=>{ s.air=haversine(S.origin,{lat:s.lat,lon:s.lon}); });
-    }
-    S.loading=false;
+    useStations(merge(elements));
+    S.loading=false; S.osmLoading=false;
     renderAll();
     return true;
   }catch(e){
-    S.loading=false;
-    const last=store.get('last',null);
-    if(last&&last.stations){ S.stations=last.stations; S.offline=true; S.snapshot=last.snapshot; toast(t('msg.offline')); renderAll(); return false; }
-    renderError();
+    if(seq!==areaSeq) return false;
+    S.loading=false; S.osmLoading=false; S.osmPartial=true;
+    const stale=cacheGet(key,true);
+    if(stale){ S.offline=true; S.snapshot=stale.v.snapshot; useStations(merge(stale.v.elements)); }
+    renderAll();
     return false;
   }
 }
@@ -715,24 +803,57 @@ function saveLast(){
 
 /* ---------- 5. geocoding ---------- */
 let geoThrottle=Promise.resolve();
+function placeKey(value){
+  return String(value||'').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[أإآٱ]/g,'ا').replace(/ـ/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+}
+const CITY_TYPES = new Set(['city','town','village','municipality','hamlet']);
+function searchRank(place,q,bias){
+  const aliases=(place.aliases||[place.name]).map(placeKey);
+  const exact=aliases.includes(q), city=CITY_TYPES.has(place.type);
+  const inCountry=place.cc===S.country;
+  const km=haversine(place,bias);
+  const close=km<150;
+  const prefix=aliases.some(name=>name.startsWith(q+' ')||name.startsWith(q));
+  const group=exact&&city&&inCountry ? 0 : exact&&city&&close ? 1 :
+    (inCountry||close)&&city&&prefix ? 2 : exact&&city ? 3 : exact ? 4 :
+    (inCountry||close)&&prefix ? 5 : city&&prefix ? 6 : prefix ? 7 : 8;
+  const urban=place.type==='city'?0:place.type==='town'?1:2;
+  return [group,urban,km];
+}
 async function searchPlaces(q){
-  const lang=S.lang==='ar'?'ar':S.lang;
+  const query=placeKey(q);
+  const lang=S.lang;
+  const center=map ? map.getCenter() : {lat:countryMeta(S.country)[1],lng:countryMeta(S.country)[2]};
+  const bias={lat:Math.round(center.lat*10)/10,lon:Math.round(center.lng*10)/10};
+  const seeds=MOROCCO_CITIES.filter(c=>[c[0],c[1]].some(name=>placeKey(name).startsWith(query))).map(c=>({
+    name:lang==='ar'?c[1]:c[0],aliases:[c[0],c[1]],detail:countryName('MA'),lat:c[2],lon:c[3],type:'city',cc:'MA',
+  }));
+  let remote=[];
+  const ctrl=new AbortController(), timeout=setTimeout(()=>ctrl.abort(),2600);
   try{
-    const r=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=6&lang='+lang);
+    // Photon supports autocomplete. Do not send autocomplete requests to public Nominatim.
+    const params=new URLSearchParams({q,limit:'12',lat:bias.lat,lon:bias.lon,location_bias_scale:'0.65',lang:lang==='ar'?'en':lang});
+    const r=await fetch('https://photon.komoot.io/api/?'+params,{signal:ctrl.signal});
     if(!r.ok) throw new Error('photon '+r.status);
     const j=await r.json();
-    return (j.features||[]).map(f=>{
-      const p=f.properties||{}, c=f.geometry.coordinates;
-      const parts=[p.name,p.street,p.city||p.county,p.state,p.country].filter(Boolean);
-      return {name:p.name||p.city||q, detail:parts.slice(1).join(', '), lat:c[1], lon:c[0], type:p.type, cc:p.countrycode};
+    remote=(j.features||[]).flatMap(f=>{
+      const p=f.properties||{}, c=f.geometry?.coordinates;
+      if(!c||!Number.isFinite(c[0])||!Number.isFinite(c[1])) return [];
+      const name=p.name||p.street||p.city;
+      if(!name) return [];
+      const parts=[p.street,p.city||p.county,p.state,p.country].filter((x,i,a)=>x&&x!==name&&a.indexOf(x)===i);
+      return [{name,detail:parts.join(', '),lat:c[1],lon:c[0],type:p.osm_key==='place'?p.osm_value:p.type,cc:String(p.countrycode||'').toUpperCase()}];
     });
-  }catch(e){
-    try{
-      const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q='+encodeURIComponent(q)+'&accept-language='+lang);
-      const j=await r.json();
-      return j.map(x=>({name:x.name, detail:x.display_name, lat:parseFloat(x.lat), lon:parseFloat(x.lon), type:x.type}));
-    }catch(e2){ return []; }
+  }catch(e){ /* known Moroccan cities still work if Photon is down */ }
+  finally{ clearTimeout(timeout); }
+  const sorted=seeds.concat(remote).map(p=>({p,r:searchRank(p,query,bias)})).sort((a,b)=>a.r[0]-b.r[0]||a.r[1]-b.r[1]||a.r[2]-b.r[2]);
+  const unique=[];
+  for(const {p} of sorted){
+    if(unique.some(other=>other.cc===p.cc&&placeKey(other.name)===placeKey(p.name)&&haversine(other,p)<12)) continue;
+    if(!p.aliases&&CITY_TYPES.has(p.type)&&seeds.some(seed=>seed.cc===p.cc&&seed.aliases.some(name=>placeKey(name)===placeKey(p.name))&&haversine(seed,p)<12)) continue;
+    unique.push(p);
   }
+  return unique;
 }
 function reverseGeocode(lat,lon){
   const k=lat.toFixed(4)+','+lon.toFixed(4);
@@ -799,7 +920,7 @@ function onMapMove(){
   clearTimeout(moveTimer);
   moveTimer=setTimeout(()=>{
     if(!map) return;
-    if(map.getZoom()<9){ S.stations=[]; S.view='list'; renderAll('msg.zoomIn'); return; }
+    if(map.getZoom()<9){ areaSeq++; S.loading=false; S.osmLoading=false; S.stations=[]; S.view='list'; renderAll('msg.zoomIn'); return; }
     S.mode='area';
     loadArea(map.getBounds());
   },750);
@@ -850,11 +971,12 @@ function feeTag(s){
 }
 function cardHtml(s,rank){
   const d=(s.roadKm!=null?s.roadKm:(s.air!=null?s.air:(S.origin?haversine(S.origin,{lat:s.lat,lon:s.lon}):null)));
+  const provider=s.source==='ocm'?'Open Charge Map':s.local?t('adm.mine'):'OSM';
   return '<div class="card tap'+(s.id===S.selected?' sel':'')+'" data-id="'+esc(s.id)+'">'+
     (rank&&rank<=3?'<span class="badge-rank">#'+rank+'</span>':'')+
     '<div class="row between">'+
       '<div class="stack"><span class="name">'+esc(s.name||t('sheet.detail'))+'</span>'+
-      '<span class="meta"><bdi class="mdate">OSM '+esc((s.updated||'').slice(0,10))+'</bdi><span class="mop">'+esc(s.operator||s.city||s.street||('OSM '+s.id))+'</span></span></div>'+
+      '<span class="meta"><bdi class="mdate">'+esc(provider+(s.updated?' · '+s.updated.slice(0,10):''))+'</bdi><span class="mop">'+esc(s.operator||s.city||s.street||'')+'</span></span></div>'+
       '<span class="dist">'+(d!=null?'<bdi>'+fmtKm(d)+'</bdi><small>'+esc(s.roadKm!=null?t('short.road'):t('short.air'))+'</small>':'')+'</span>'+
     '</div>'+
     '<div class="tags">'+powerTag(s)+connTag(s)+feeTag(s)+ratingTag(s)+
@@ -868,11 +990,14 @@ function renderList(msgKey){
   $('#sheetTitle').textContent = t('sheet.stations');
   $('#sheetCount').textContent = arr.length? arr.length+' '+t('msg.found') : '';
   let html='';
-  html+=filterBar();
+  const uncovered=!S.loading&&!msgKey&&!arr.length&&!S.stations.length;
+  if(!uncovered) html+=filterBar();
   if(S.loading){ html+='<div class="spinner"></div><div class="empty">'+esc(t('msg.loading'))+'</div>'; }
   else if(msgKey){ html+='<div class="empty"><span class="big">🗺️</span>'+esc(t(msgKey))+'</div>'; }
   else if(!arr.length){
-    html+='<div class="empty"><span class="big">🔌</span><b>'+esc(t('msg.none'))+'</b><br><span style="font-size:12.5px">'+esc(t('msg.noneHint'))+'</span><br><button class="btn primary" id="contribBtn" style="margin-top:14px">+ '+esc(t('osm.add'))+'</button></div>';
+    const filteredOut=S.stations.length>0;
+    html+='<div class="empty"><span class="big" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5m6-5v5M7 8h10v3a5 5 0 0 1-10 0V8zm5 8v5"/></svg></span><b>'+esc(t(filteredOut?'msg.noFilter':'msg.none'))+'</b><br><span style="font-size:12.5px">'+esc(t(filteredOut?'msg.noFilterHint':'msg.noneHint'))+'</span>'+(filteredOut?'':'<br><button class="btn primary" id="contribBtn" style="margin-top:14px">+ '+esc(t('osm.add'))+'</button>')+'</div>';
+    if(uncovered) html+=filterBar();
     html+=dataNote();
   } else {
     html+=arr.slice(0,150).map((s,i)=>cardHtml(s,i+1)).join('');
@@ -884,6 +1009,9 @@ function renderList(msgKey){
 }
 function dataNote(){
   let s='<div class="note">'+esc(t('data.source'))+'<br>';
+  if(S.country==='MA'||S.stations.some(st=>st.source==='ocm')) s+=ocmCredit()+'<br>';
+  if(S.osmLoading) s+=esc(t('msg.loading'))+'<br>';
+  if(S.osmPartial) s+='<b>'+esc(t('msg.partial'))+'</b> <button class="chip" id="partialRetry">'+esc(t('btn.retry'))+'</button><br>';
   if(S.snapshot) s+=esc(t('data.snapshot'))+' '+esc(fmtDateTime(S.snapshot))+'<br>';
   if(S.offline) s+='<b>'+esc(t('msg.cached'))+'</b><br>';
   s+='<span style="color:var(--warn)">'+esc(t('data.live'))+'</span>';
@@ -954,6 +1082,7 @@ function bindList(){
     };
   });
   const a=$('#aboutLink'); if(a) a.onclick=(e)=>{ e.preventDefault(); openAbout(); };
+  const retry=$('#partialRetry'); if(retry) retry.onclick=()=>loadArea(S.mode==='nearest'&&S.origin?radiusBBox(S.origin,S.radius):map.getBounds());
   const cb=$('#contribBtn'); if(cb) cb.onclick=()=>openContribute();
 }
 
@@ -966,7 +1095,7 @@ function isFav(id){ return store.get('favs',[]).some(s=>s.id===id); }
 function toggleFav(s){
   let favs=store.get('favs',[]);
   if(favs.some(x=>x.id===s.id)) favs=favs.filter(x=>x.id!==s.id);
-  else favs.unshift({id:s.id,name:s.name,lat:s.lat,lon:s.lon,maxKw:s.maxKw,sockets:s.sockets,operator:s.operator,fee:s.fee,hours:s.hours,local:s.local});
+  else favs.unshift({id:s.id,name:s.name,lat:s.lat,lon:s.lon,maxKw:s.maxKw,sockets:s.sockets,operator:s.operator,fee:s.fee,hours:s.hours,local:s.local,source:s.source,usage:s.usage,updated:s.updated});
   store.set('favs',favs); toast(t('msg.saved'));
 }
 function pushVisited(s){
@@ -997,7 +1126,8 @@ function renderDetail(){
   const avg=revs.length? (revs.reduce((a,r)=>a+r.r,0)/revs.length):0;
   let h='<div class="card" style="margin-top:2px">';
   h+='<div class="row between"><div class="stack"><span class="name" style="white-space:normal;font-size:17px">'+esc(s.name||t('sheet.detail'))+'</span>';
-  h+='<span class="meta">'+esc(s.operator||'')+(s.operator?' · ':'')+'<a href="https://www.openstreetmap.org/'+esc(s.id)+'" target="_blank" rel="noopener">'+esc(s.id)+'</a></span></div></div>';
+  const provider=s.source==='ocm'?'<a href="https://openchargemap.org/poi/details/'+esc(s.id.split('/')[1])+'" target="_blank" rel="noopener">Open Charge Map</a>':s.local?esc(t('adm.mine')):'<a href="https://www.openstreetmap.org/'+esc(s.id)+'" target="_blank" rel="noopener">OpenStreetMap</a>';
+  h+='<span class="meta">'+esc(s.operator||'')+(s.operator?' · ':'')+provider+'</span></div></div>';
   h+='<div class="tags">'+powerTag(s)+connTag(s)+feeTag(s)+statusTag(s)+'</div>';
   h+='<div class="actions">'+
      '<button class="btn primary" id="navBtn">🧭 '+esc(t('btn.navigate'))+'</button>'+
@@ -1011,7 +1141,7 @@ function renderDetail(){
   h+='<div class="card">';
   h+='<div class="kv"><b>'+esc(t('d.reported'))+'</b><span style="color:var(--warn)">'+esc(t('status.unknown'))+'</span></div>';
   h+='<div class="kv"><b>'+esc(t('d.live'))+'</b><span style="color:var(--warn)">'+esc(t('d.nolive'))+'</span></div>';
-  h+='<div class="kv"><b>'+esc(t('d.source'))+'</b><span>OpenStreetMap · ODbL</span></div>';
+  h+='<div class="kv"><b>'+esc(t('d.source'))+'</b><span>'+(s.source==='ocm'?ocmCredit():s.local?esc(t('adm.mine')):'OpenStreetMap · ODbL')+'</span></div>';
   h+='<div class="kv"><b>'+esc(t('d.address'))+'</b><span id="addrVal">'+esc(s.street||s.city||'...')+'</span></div>';
   if(air!=null) h+='<div class="kv"><b>'+esc(t('d.distance'))+'</b><span><bdi>'+esc(fmtKm(air))+'</bdi></span></div>';
   if(s.roadKm!=null) h+='<div class="kv"><b>'+esc(t('d.road'))+'</b><span><bdi>'+esc(fmtKm(s.roadKm))+'</bdi></span></div>';
@@ -1028,7 +1158,7 @@ function renderDetail(){
   h+='<div class="kv"><b>'+esc(t('d.operator'))+'</b><span>'+(s.operator?esc(s.operator):'?')+'</span></div>';
   if(s.phone) h+='<div class="kv"><b>'+esc(t('d.phone'))+'</b><span><a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></span></div>';
   if(s.website) h+='<div class="kv"><b>'+esc(t('d.website'))+'</b><span><a href="'+esc(s.website)+'" target="_blank" rel="noopener">'+esc(s.website.replace(/^https?:\/\//,'').slice(0,34))+'</a></span></div>';
-  if(s.access) h+='<div class="kv"><b>'+esc(t('d.access'))+'</b><span>'+esc(s.access)+'</span></div>';
+  if(s.access||ocmAccess(s)) h+='<div class="kv"><b>'+esc(t('d.access'))+'</b><span>'+esc(s.access||ocmAccess(s))+'</span></div>';
   h+='<div class="kv"><b>'+esc(t('d.updated'))+'</b><span>'+(s.updated?esc(fmtDate(s.updated)):'?')+'</span></div>';
   h+='</div>';
   h+='<div class="note warn">'+esc(t('status.unknown'))+'. '+esc(t('data.live'))+'. '+esc(t('about.m1'))+'</div>';
@@ -1062,7 +1192,7 @@ function selectStation(id,scroll){
   const s=S.stations.find(x=>x.id===id);
   if(s&&map){ suppressMove=true; map.setView([s.lat,s.lon],Math.max(map.getZoom(),15),{animate:true}); setTimeout(()=>{suppressMove=false},900); }
   renderAll();
-  if(scroll){ /* keep the map visible; the user can drag the sheet up */ }
+  if(scroll) $('#sheetBody').scrollTop=0;
 }
 /* ---------- 8b. stations along a route (OSRM + Overpass) ---------- */
 function distM(a,b){
@@ -1091,9 +1221,9 @@ function openRoute(){
   openModal(h,bg=>{
     $('#rc',bg).onclick=closeModal;
     const inp=$('#rdest',bg), sug=$('#rsug',bg);
-    let timer=null;
-    inp.oninput=()=>{ clearTimeout(timer); const v=inp.value.trim(); if(v.length<3){ sug.innerHTML=''; return; }
-      timer=setTimeout(async()=>{ const r=await searchPlaces(v); sug.innerHTML=r.slice(0,4).map((p,i)=>'<div class="card tap" data-rs="'+i+'" style="padding:9px;margin:6px 0"><b>'+esc(p.name)+'</b><div class="meta">'+esc(p.detail||'')+'</div></div>').join('');
+    let timer=null, seq=0;
+    inp.oninput=()=>{ clearTimeout(timer); const current=++seq, v=inp.value.trim(); delete inp.dataset.lat; delete inp.dataset.lon; sug.innerHTML=''; if(v.length<3) return;
+      timer=setTimeout(async()=>{ const r=await searchPlaces(v); if(current!==seq||!inp.isConnected) return; sug.innerHTML=r.slice(0,4).map((p,i)=>'<div class="card tap" data-rs="'+i+'" style="padding:9px;margin:6px 0"><b>'+esc(p.name)+'</b><div class="meta">'+esc(p.detail||'')+'</div></div>').join('');
         $$('#rsug [data-rs]',bg).forEach(el=>el.onclick=()=>{ const p=r[parseInt(el.dataset.rs,10)]; inp.value=p.name; inp.dataset.lat=p.lat; inp.dataset.lon=p.lon; sug.innerHTML=''; });
       },400); };
     $('#rp',bg).onclick=async()=>{
@@ -1117,7 +1247,7 @@ async function planRoute(dest){
     let s0=90,s1=-90,w0=180,w1=-180;
     coords.forEach(c=>{ s0=Math.min(s0,c[1]); s1=Math.max(s1,c[1]); w0=Math.min(w0,c[0]); w1=Math.max(w1,c[0]); });
     const pad=0.25;
-    await loadArea(L.latLngBounds([s0-pad,w0-pad],[s1+pad,w1+pad]));
+    await loadArea(L.latLngBounds([s0-pad,w0-pad],[s1+pad,w1+pad]),{coverRoute:true});
     const hits=[];
     S.stations.forEach(st=>{
       if(st.local) return;
@@ -1151,7 +1281,7 @@ function renderRoute(){
         '<div class="tags">'+powerTag(s)+connTag(s)+feeTag(s)+ratingTag(s)+statusTag(s)+'</div></div>';
     }).join('');
   }
-  h+='<div class="note">'+esc(t('data.source'))+'<br><bdi>OSRM</bdi></div>';
+  h+='<div class="note">'+esc(t('data.source'))+'<br>'+ocmCredit()+'<br><bdi>OSRM</bdi></div>';
   $('#sheetBody').innerHTML=h;
   $$('#sheetBody .card').forEach(el=>el.onclick=()=>selectStation(el.dataset.id,true));
 }
@@ -1193,8 +1323,9 @@ function openReport(s){
   h+='<label class="f">'+esc(t('rep.type'))+'</label><select id="repType">'+
     ['closed','wrong','connector','price','other'].map(k=>'<option value="'+k+'">'+esc(t('rep.'+k))+'</option>').join('')+'</select>';
   h+='<label class="f">'+esc(t('rep.detail'))+'</label><textarea id="repNote"></textarea>';
-  h+='<div class="note">'+esc(t('rep.note'))+'</div>';
-  h+='<div class="actions"><a class="btn" href="https://www.openstreetmap.org/'+esc(s.id)+'" target="_blank" rel="noopener">'+esc(t('d.osm'))+'</a><button class="btn primary" id="ok">'+esc(t('btn.save'))+'</button></div>';
+  h+='<div class="note">'+esc(t(s.source==='ocm'||s.local?'rev.note':'rep.note'))+'</div>';
+  const link=s.source==='ocm'?'<a class="btn" href="https://openchargemap.org/poi/details/'+esc(s.id.split('/')[1])+'" target="_blank" rel="noopener">Open Charge Map</a>':s.local?'':'<a class="btn" href="https://www.openstreetmap.org/'+esc(s.id)+'" target="_blank" rel="noopener">'+esc(t('d.osm'))+'</a>';
+  h+='<div class="actions">'+link+'<button class="btn primary" id="ok">'+esc(t('btn.save'))+'</button></div>';
   openModal(h,bg=>{
     $('#ok',bg).onclick=()=>{
       const all=store.get('reports',{});
@@ -1363,7 +1494,7 @@ function openContribute(lat,lon){
 }
 function openAbout(){
   let h='<h3>'+esc(t('about.title'))+'</h3><p>'+esc(t('about.body'))+'</p>';
-  h+='<div class="section-title">'+esc(t('about.cover'))+'</div><p>'+esc(t('about.coverNote'))+'</p>';
+  h+='<div class="section-title">'+esc(t('about.cover'))+'</div><p>'+esc(t('about.coverNote'))+'</p><p>'+ocmCredit()+'</p>';
   h+='<div class="section-title">'+esc(t('about.missing'))+'</div><p>'+esc(t('about.m1'))+'</p><p>'+esc(t('about.m2'))+'</p><p>'+esc(t('about.m3'))+'</p><p>'+esc(t('about.m4'))+'</p><p>'+esc(t('about.m5'))+'</p>';
   h+='<div class="note">'+esc(t('about.licence'))+'</div>';
   h+='<div class="actions"><button class="btn primary" id="c">'+esc(t('btn.close'))+'</button></div>';
@@ -1385,22 +1516,24 @@ function bindSearch(){
   const q=$('#q'), sug=$('#suggest');
   q.addEventListener('input',()=>{
     clearTimeout(sugTimer);
-    const v=q.value.trim();
+    const seq=++sugSeq, v=q.value.trim();
+    sug.innerHTML='';
     if(v.length<3){ sug.classList.add('hidden'); return; }
     sugTimer=setTimeout(async()=>{
-      const seq=++sugSeq;
       sug.innerHTML='<div>'+esc(t('msg.searching'))+'</div>'; sug.classList.remove('hidden');
       const local=S.stations.filter(s=>(s.name||'').toLowerCase().includes(v.toLowerCase())).slice(0,4)
-        .map(s=>({name:s.name,detail:t('sheet.detail')+' · OSM',lat:s.lat,lon:s.lon,station:s.id}));
+        .map(s=>({name:s.name,detail:t('sheet.detail')+' · '+(s.source==='ocm'?'Open Charge Map':s.local?t('adm.mine'):'OpenStreetMap'),lat:s.lat,lon:s.lon,station:s.id}));
       const places=await searchPlaces(v);
       if(seq!==sugSeq) return;
-      const all=local.concat(places).slice(0,8);
-      if(!all.length){ sug.innerHTML='<div>'+esc(t('msg.none'))+'</div>'; return; }
+      const where=map.getCenter(), query=placeKey(v);
+      const lead=places.filter(p=>CITY_TYPES.has(p.type)&&(p.cc===S.country||haversine(p,{lat:where.lat,lon:where.lng})<150)&&(p.aliases||[p.name]).some(n=>placeKey(n)===query));
+      const all=lead.concat(local,places.filter(p=>!lead.includes(p))).slice(0,8);
+      if(!all.length){ sug.innerHTML='<div>'+esc(t('msg.noPlace'))+'</div>'; return; }
       sug.innerHTML=all.map((p,i)=>'<div data-i="'+i+'"><b>'+esc(p.name||'')+'</b><span class="sub">'+esc(p.detail||'')+'</span></div>').join('');
       $$('#suggest div[data-i]').forEach(el=>el.onclick=()=>{
         const p=all[parseInt(el.dataset.i,10)]; sug.classList.add('hidden'); q.blur();
         if(p.station){ selectStation(p.station,true); return; }
-        S.mode='area'; suppressMove=true; map.setView([p.lat,p.lon],13); setTimeout(()=>suppressMove=false,900);
+        S.mode='area'; S.view='list'; suppressMove=true; map.setView([p.lat,p.lon],13); setTimeout(()=>suppressMove=false,900);
         S.origin={lat:p.lat,lon:p.lon}; placeUser();
         loadArea(map.getBounds());
       });
@@ -1479,7 +1612,7 @@ function init(){
   if(!isNaN(lat)&&!isNaN(lon)){
     S.origin={lat:lat,lon:lon}; S.mode='area';
     map.setView([lat,lon],z||13); placeUser();
-    loadArea(map.getBounds()).then(()=>{ if(wantStation&&S.stations.find(s=>s.id===wantStation)) selectStation(wantStation,true); });
+    loadArea(map.getBounds(),{preferStation:wantStation}).then(()=>{ if(wantStation&&S.stations.find(s=>s.id===wantStation)) selectStation(wantStation,true); });
   }else if(S.country==='MA'){
     map.setView([33.5731,-7.5898],12);
     loadArea(map.getBounds());
